@@ -101,8 +101,15 @@ We store where rides meet, never where people are.
 - Home shows a map of nearby rides (approved 17 Dec). Each ride is drawn as an
   approximate area (a fuzzy circle), never the exact meet point; the exact point
   appears only on the ride page after RSVP. The user's own position is shown on the
-  map from the one-time read for that search and is never stored. Map library and tile
-  source: ask before adding. Until rides exist (build step 3), Home uses mock rides.
+  map from the one-time read for that search and is never stored. Until rides exist
+  (build step 3), Home uses mock rides.
+- Map stack (approved 17 Dec): MapLibre GL JS with free OpenFreeMap tiles; MapTiler is
+  the fallback if OpenFreeMap proves unreliable. No Google Maps embed (cost). Show the
+  required tile attribution. Session 1 only draws a static map picture with mock rides,
+  so MapLibre is added in the session that builds real rides (build step 3), not before.
+- Navigation: after RSVP only, build deep links that open the rider's own Google Maps or
+  Waze (Apple Maps too) at the exact spot. Never build or expose those links before RSVP,
+  and never put the exact point in Home, list or share-preview data.
 - Live location only during an active ride, post-MVP (see Out of scope).
 
 ## MVP scope (in)
@@ -126,5 +133,5 @@ featured/sponsored placements, affiliates, news/media.
   goes through auth.users). Later migrations are drafted in the data model doc.
 - Vision and business model added (2 Dec); investor one-pager source in docs/.
 - Branding mockups (orange, Chakra Petch wordmark with a cap on the A) and a Home-with-map
-  layout are on the design canvas; final cap and app icon still to be picked.
+  layout are on the design canvas; final cap, snapback size and app icon still to be picked.
 - Next: run prompts/session-1.md in Claude Code (Home uses the map layout with mock rides).
