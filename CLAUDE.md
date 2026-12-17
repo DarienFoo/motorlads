@@ -97,7 +97,12 @@ We store where rides meet, never where people are.
 - No location permission: list rides soonest first, without distances.
 - Exact meet point is visible only to the organiser and people who RSVP'd. After
   RSVP, show buttons that open it in the rider's own nav app (Google Maps, Waze,
-  Apple Maps) via their deep links. No in-app maps or navigation.
+  Apple Maps) via their deep links. No in-app turn-by-turn navigation.
+- Home shows a map of nearby rides (approved 17 Dec). Each ride is drawn as an
+  approximate area (a fuzzy circle), never the exact meet point; the exact point
+  appears only on the ride page after RSVP. The user's own position is shown on the
+  map from the one-time read for that search and is never stored. Map library and tile
+  source: ask before adding. Until rides exist (build step 3), Home uses mock rides.
 - Live location only during an active ride, post-MVP (see Out of scope).
 
 ## MVP scope (in)
@@ -120,4 +125,6 @@ featured/sponsored placements, affiliates, news/media.
   extensions schema, nullable vehicle_type, no profile-delete policy (delete account
   goes through auth.users). Later migrations are drafted in the data model doc.
 - Vision and business model added (2 Dec); investor one-pager source in docs/.
-- Next: run prompts/session-1.md in Claude Code.
+- Branding mockups (orange, Chakra Petch wordmark with a cap on the A) and a Home-with-map
+  layout are on the design canvas; final cap and app icon still to be picked.
+- Next: run prompts/session-1.md in Claude Code (Home uses the map layout with mock rides).
