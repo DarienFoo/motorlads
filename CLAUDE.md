@@ -136,4 +136,7 @@ featured/sponsored placements, affiliates, news/media.
   layout are on the design canvas. Chosen: Chakra Petch wordmark, snapback cap over the L and A
   at 0.95 of the letter height, on dark, light and orange backgrounds. Branding is parked: app icon
   and whether the app itself goes orange are decided later, so build colours as Tailwind theme tokens.
+- Working tagline: "Go now. Go together." (alternatives being compared: "Roll out together.",
+  "Meet up. Roll out."). Open app: logo splash about 1s, slides up to the sign-in screen with tagline.
+  Taglines live in the i18n file so a rebrand is a text change.
 - Next: run prompts/session-1.md in Claude Code (Home uses the map layout with mock rides).
