@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motorlads investor one-pager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a pitch one-pager read by investors, conclusion first
+   IDEA a race circuit / road signage: the growth loop is a lap that keeps going
+   PICTURE the share-link growth loop drawn as a circuit with five stations and a car lapping it
+   COLOUR white ground, asphalt #23252a band, signal red #e0262b accent, cool grey support
+   TYPE Barlow Condensed (road-sign lettering) + Barlow
+   LAYOUT title + ask across the top, circuit full width in an asphalt band, then two-column sections; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#15171a,#eceef1);--mute:light-dark(#5a606a,#a3a9b3);--line:light-dark(#dfe2e7,#2c2f35);--soft:light-dark(#f3f4f6,#1b1d21);--road:#23252a;--red:#e0262b;--redt:light-dark(#c41d22,#ff5a5e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px;text-wrap:balance}
+h3{font-size:21px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--redt)}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lede{font-size:19px;margin-top:16px;max-width:56ch}
+.facts{display:grid;gap:10px;border-left:4px solid var(--red);padding-left:18px}
+.facts div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.facts span{color:var(--mute)}
+.facts b{text-align:right}
+.road{background:var(--road);color:#f1f2f4}
+.road .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:center}
+.fig{position:relative;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:600 15px Barlow,sans-serif;fill:#f1f2f4;paint-order:stroke;stroke:var(--road);stroke-width:5px}
+.loop h2{color:#fff}
+.loop ol{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.loop li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;color:#c9cdd3}
+.loop li b{color:#fff;display:block}
+.num{width:28px;height:28px;border-radius:50%;background:#fff;color:var(--road);font:700 15px Barlow,sans-serif;display:grid;place-items:center}
+.num.r{background:var(--red);color:#fff}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px)}
+ul.pts{margin:0;padding-left:20px}
+ul.pts li{margin-bottom:8px}
+.alt{background:var(--soft)}
+.rev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:6px}
+.rev div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:16px}
+.rev .n{font:700 34px "Barlow Condensed",sans-serif;color:var(--redt);line-height:1}
+.rev h3{margin-top:6px}
+.rev p{font-size:15px;color:var(--mute);margin:0}
+.rules{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:10px 28px}
+.rules p{margin:0;padding-left:14px;border-left:2px solid var(--line)}
+.lanes{display:grid;gap:0;margin-top:8px;border-top:1px solid var(--line)}
+.lane{display:grid;grid-template-columns:8em minmax(0,1fr);gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+.lane h3{margin:0}
+.lane .when{color:var(--mute);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:15px;background:var(--bg)}
+.lane.now .chips span{background:var(--red);border-color:var(--red);color:#fff}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute)}
+tr.us td{font-weight:600;background:color-mix(in srgb,var(--red) 10%,transparent)}
+td.no{color:var(--mute)}
+.src{font-size:14px;color:var(--mute)}
+.src a{color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+@media(max-width:900px){.rev{grid-template-columns:repeat(2,minmax(0,1fr))}.road .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:500}.rev{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:minmax(0,1fr);gap:6px}.fig{min-height:300px}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Motorlads: the free app enthusiasts actually use to ride together</h1>
+      <p class="lede">Car and bike enthusiasts still organise rides and meets in Facebook groups, because every dedicated app is clunky, empty or charges to ride together. Motorlads is free for users with no ad networks, and businesses pay to reach the audience it builds.</p>
+    </div>
+    <div class="facts">
+      <div><span>Stage</span><b>Pre-launch, MVP in build</b></div>
+      <div><span>Product</span><b>Mobile web app (PWA), bikes and cars</b></div>
+      <div><span>Users pay</span><b>Nothing, ever</b></div>
+      <div><span>Revenue from</span><b>Dealers, brands, organisers, insurers</b></div>
+      <div><span>Markets</span><b>Europe pilot, then APAC launch</b></div>
+      <div><span>North-star metrics</span><b>Daily and monthly active users</b></div>
+    </div>
+  </div>
+</header>
+
+<section class="band road loop" aria-labelledby="loop-h">
+  <div class="wrap">
+    <div class="fig" id="fig" role="img" aria-label="Growth loop: create a ride, share the link, friends RSVP without an account, they join and create rides, businesses pay to reach them"><svg id="track"></svg></div>
+    <div>
+      <h2 id="loop-h">Every ride shared is a new lap of growth</h2>
+      <ol>
+        <li><span class="num">1</span><div><b>Create a ride</b>"Ride Now" shows who is riding nearby in the next two hours. If nobody is, it opens a ride form already filled in.</div></li>
+        <li><span class="num">2</span><div><b>Share the link</b>Each ride has a link with a rich preview for WhatsApp, Instagram and group chats, where riders already talk.</div></li>
+        <li><span class="num">3</span><div><b>Friends RSVP, no account</b>Guests say "I'm in" with just a name. No rival lets them do this without signing up.</div></li>
+        <li><span class="num">4</span><div><b>They join and create rides</b>Once they have been on a ride, guests sign up and start their own, and the loop repeats.</div></li>
+        <li><span class="num r">5</span><div><b>Businesses pay to reach them</b>Dealers, brands and organisers pay for featured events and offers that riders actually want.</div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="prob-h">
+  <div class="wrap two">
+    <div>
+      <h2 id="prob-h">Riders leave rival apps because they charge, break or sit empty</h2>
+      <ul class="pts">
+        <li><b>Paywalls on riding together.</b> REVER puts group features behind Pro; Cardo Ride caps free group rides at 30 minutes; calimoto is about $80 a year.</li>
+        <li><b>Buggy, unfinished apps.</b> CarMeets reviews read "Good concept, poor execution" and "Super buggy".</li>
+        <li><b>Dead communities.</b> Reviewers say REVER's community is inactive in their area.</li>
+        <li><b>One side only.</b> Every rival is bikes or cars, never both.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Ad-funded feeds failed; a useful tool paid by businesses has not been tried</h2>
+      <p>DriveTribe closed in January 2022 after losing ad revenue, despite celebrity backing, and EatSleepRIDE shut in September 2024. Both were content feeds funded by ads, with no clear job for the user.</p>
+      <p>Motorlads starts from a job people do every weekend (getting a group together to ride) and earns business revenue from that audience later, the way organisers on CarMeets and Driveway already pay for promotion and ticketing.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" aria-labelledby="biz-h">
+  <div class="wrap">
+    <h2 id="biz-h">Four revenue lines, all paid by businesses</h2>
+    <div class="rev">
+      <div><div class="n">1</div><h3>Featured events</h3><p>Test rides, conventions, track days and launches pinned at the top of the event browser.</p></div>
+      <div><div class="n">2</div><h3>Affiliates</h3><p>Motor insurance quotes, parts and gear, then our own bike and car marketplace.</p></div>
+      <div><div class="n">3</div><h3>Brand takeovers</h3><p>A sponsor themes a section, hosts a branded event hub and gets the Home banner for a launch or season.</p></div>
+      <div><div class="n">4</div><h3>Media</h3><p>News and original content for the same audience, sold to the same advertisers.</p></div>
+    </div>
+    <div class="rules">
+      <p><b>No ad networks.</b> Every placement is sold directly and is a real event, offer or launch, never programmatic or video ads.</p>
+      <p><b>Out of the way.</b> One dismissible promo banner on Home that never covers Ride Now, and at most one pop-up per campaign, never mid-ride.</p>
+      <p><b>Always labelled.</b> Featured or Sponsored, never disguised as a rider's ride.</p>
+      <p><b>Ride Now stays organic.</b> Paid placements never appear in Ride Now results or share links.</p>
+      <p><b>Privacy is the pitch.</b> No stored rider location, no data sold to partners. Targeting uses only the current search and vehicle type.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="road-h">
+  <div class="wrap">
+    <h2 id="road-h">From ride app to the enthusiast super app</h2>
+    <div class="lanes">
+      <div class="lane now"><div><h3>Now</h3><div class="when">MVP</div></div><div class="chips"><span>Ride Now</span><span>Scheduled rides</span><span>Share link + guest RSVP</span><span>Events</span><span>Report and block</span><span>Saved routes</span></div></div>
+      <div class="lane"><div><h3>Next</h3><div class="when">After launch</div></div><div class="chips"><span>Garage (your vehicles)</span><span>Business accounts</span><span>Featured events</span><span>Push notifications</span><span>Live ride location</span></div></div>
+      <div class="lane"><div><h3>Later</h3><div class="when">At scale</div></div><div class="chips"><span>Insurance</span><span>Parts and gear</span><span>Marketplace</span><span>Test ride booking</span><span>News and media</span><span>Brand takeovers</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" aria-labelledby="comp-h">
+  <div class="wrap">
+    <h2 id="comp-h">No rival is free, both-sided and shareable without an account</h2>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>App</th><th>Bikes and cars</th><th>Riding together</th><th>Join from a link, no account</th><th>Funded by</th></tr></thead>
+        <tbody>
+          <tr class="us"><td>Motorlads</td><td>Both</td><td>Free</td><td>Yes</td><td>Businesses, no ad networks</td></tr>
+          <tr><td>REVER</td><td class="no">Bikes</td><td class="no">Pro subscription</td><td class="no">No</td><td>Subscriptions, ads</td></tr>
+          <tr><td>Cardo Ride</td><td class="no">Bikes</td><td class="no">Free capped at 30 min</td><td class="no">No</td><td>Subscriptions, intercoms</td></tr>
+          <tr><td>calimoto</td><td class="no">Bikes</td><td class="no">Premium</td><td class="no">No</td><td>Subscriptions</td></tr>
+          <tr><td>RoadStr</td><td class="no">Cars</td><td>Free</td><td class="no">No</td><td>Not stated</td></tr>
+          <tr><td>CarMeets</td><td class="no">Cars</td><td class="no">Partly paid</td><td class="no">No</td><td>Subscriptions, paid promotion</td></tr>
+          <tr><td>Facebook Groups</td><td>Both</td><td>Free</td><td class="no">No</td><td>Ads</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Prices and features from App Store pages and reviews, read 2 December 2026.</p>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="win-h">
+  <div class="wrap two">
+    <div>
+      <h2 id="win-h">Why Motorlads wins</h2>
+      <ul class="pts">
+        <li><b>Distribution built in.</b> Every shared ride reaches people who are not users yet, at no cost.</li>
+        <li><b>The whole scene.</b> Cars and bikes in one place, including mixed meets and households with both.</li>
+        <li><b>Product quality as the moat.</b> A fast, familiar app that never fails at the meetup, where rivals lose users to crashes and broken sign-up.</li>
+        <li><b>Trust.</b> Free forever, no ad networks, no stored location. Riders have no reason to leave.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>What we will report</h2>
+      <ul class="pts">
+        <li>Daily and monthly active users, and DAU/MAU as a measure of habit</li>
+        <li>Share of active users who create or join a ride</li>
+        <li>Rides created per week, by city, in the Europe pilot and then APAC</li>
+        <li>Share link opens to guest RSVP to sign-up conversion</li>
+        <li>Rides that start with more than one person</li>
+        <li>Business pipeline once featured events open</li>
+      </ul>
+      <p class="note">Pre-launch: no traction figures yet.</p>
+    </div>
+  </div>
+</section>
+
+<footer class="band alt src">
+  <div class="wrap">
+    <p>Sources: <a href="https://apps.apple.com/app/id975571447">REVER</a>, <a href="https://justuseapp.com/en/app/975571447/rever-motorcycle-gps-rides/reviews">REVER reviews</a>, <a href="https://apps.apple.com/app/id1087005682">Cardo Ride</a>, <a href="https://calimoto.com/en/pricing">calimoto pricing</a>, <a href="https://www.slashgear.com/1755865/motorcycle-apps-find-routes-track-rides">SlashGear</a>, <a href="https://apps.apple.com/us/app/id1382535778">RoadStr</a>, <a href="https://apps.apple.com/ca/app/carmeets/id1422571802">CarMeets</a>, <a href="https://apps.apple.com/us/app/id6749858973">Driveway</a>, <a href="https://www.thedrive.com/news/43814/drivetribe-is-finally-shutting-down-for-good">The Drive on DriveTribe</a>.</p>
+  </div>
+</footer>
+
+<script>
+{
+  const s = document.getElementById('track');
+  const labels = ['Create a ride', 'Share the link', 'Friends RSVP', 'They join', 'Businesses pay'];
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = () => {
+    const W = s.clientWidth, H = s.clientHeight;
+    if (!W || !H) return;
+    const narrow = W < 520;
+    const side = narrow ? 92 : 120, vpad = 46;
+    const R = Math.max(40, Math.min((H - 2 * vpad) / 2, (W - 2 * side) / 2));
+    const L = Math.max(0, (W - 2 * side - 2 * R) / 2);
+    const cx = W / 2, cy = H / 2;
+    const P = 4 * L + 2 * Math.PI * R;
+    const at = d => {
+      d = ((d % P) + P) % P;
+      if (d < 2 * L) return { x: cx - L + d, y: cy - R, nx: 0, ny: -1 };
+      d -= 2 * L;
+      if (d < Math.PI * R) { const a = -Math.PI / 2 + d / R; return { x: cx + L + R * Math.cos(a), y: cy + R * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) }; }
+      d -= Math.PI * R;
+      if (d < 2 * L) return { x: cx + L - d, y: cy + R, nx: 0, ny: 1 };
+      d -= 2 * L;
+      const a = Math.PI / 2 + d / R;
+      return { x: cx - L + R * Math.cos(a), y: cy + R * Math.sin(a), nx: Math.cos(a), ny: Math.sin(a) };
+    };
+    const path = `M${cx - L},${cy - R} H${cx + L} A${R},${R} 0 0 1 ${cx + L},${cy + R} H${cx - L} A${R},${R} 0 0 1 ${cx - L},${cy - R} Z`;
+    const tw = narrow ? 26 : 34;
+    let out = `<path d="${path}" fill="none" stroke="#3a3d44" stroke-width="${tw + 10}"/>`;
+    out += `<path d="${path}" fill="none" stroke="#2e3036" stroke-width="${tw}"/>`;
+    out += `<path d="${path}" fill="none" stroke="#f1f2f4" stroke-opacity=".75" stroke-width="2" stroke-dasharray="12 12"/>`;
+    const off = P * 0.06;
+    labels.forEach((t, i) => {
+      const p = at(off + (i * P) / labels.length);
+      const red = i === labels.length - 1;
+      out += `<circle cx="${p.x}" cy="${p.y}" r="15" fill="${red ? '#e0262b' : '#fff'}" stroke="#23252a" stroke-width="3"/>`;
+      out += `<text x="${p.x}" y="${p.y + 5}" text-anchor="middle" style="fill:${red ? '#fff' : '#23252a'};stroke:none">${i + 1}</text>`;
+      const d = tw / 2 + 26;
+      const lx = p.x + p.nx * d, ly = p.y + p.ny * d + 5;
+      const anchor = p.nx > 0.35 ? 'start' : p.nx < -0.35 ? 'end' : 'middle';
+      out += `<text x="${lx}" y="${ly}" text-anchor="${anchor}">${t}</text>`;
+    });
+    out += `<g id="car"><rect x="-11" y="-6" width="22" height="12" rx="4" fill="#e0262b" stroke="#fff" stroke-width="2"/>`;
+    if (!reduce) out += `<animateMotion dur="14s" repeatCount="indefinite" rotate="auto" path="${path}"/>`;
+    out += `</g>`;
+    s.innerHTML = out;
+    if (reduce) { const p = at(off + P * 0.5); document.getElementById('car').setAttribute('transform', `translate(${p.x},${p.y})`); }
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(s);
+}
+</script>
+</body>
+</html>
