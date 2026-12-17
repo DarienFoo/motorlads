@@ -1,0 +1,59 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { isSupabaseConfigured, supabasePublicKey, supabaseUrl } from "@/lib/supabase/env";
+
+// Paths anyone can open without signing in. Ride share links (/r/...) join this list
+// when they are built.
+const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/r/"];
+
+function isPublic(pathname: string) {
+  return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p.endsWith("/") ? p : `${p}/`));
+}
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  if (!isSupabaseConfigured()) {
+    // Without keys nothing can be signed in: only the sign-in page (which explains why) opens.
+    if (pathname === "/sign-in") return NextResponse.next();
+    return NextResponse.redirect(new URL("/sign-in", request.url));
+  }
+
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(supabaseUrl()!, supabasePublicKey()!, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          response.cookies.set(name, value, options),
+        );
+      },
+    },
+  });
+
+  // getUser() checks the session with Supabase, so a forged cookie doesn't pass.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user && !isPublic(pathname)) {
+    return NextResponse.redirect(new URL("/sign-in?s=0", request.url));
+  }
+  if (user && pathname === "/sign-in") {
+    return NextResponse.redirect(new URL("/", request.url));
+  }
+
+  return response;
+}
+
+export const config = {
+  matcher: [
+    // Skip Next internals and static files (icons, manifest, service worker, offline page).
+    "/((?!_next/static|_next/image|icons/|manifest.webmanifest|sw.js|offline.html|favicon.ico).*)",
+  ],
+};

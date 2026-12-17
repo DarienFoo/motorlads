@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/*
+  Theme tokens. Orange is the default look; dark is the alternative (data-theme="dark" on <html>).
+  Components only use the semantic names below, so a look can change in one place.
+*/
+:root {
+  --bg: #ff6b1a;
+  --fg: #121417;
+  --surface: #f6f5f1;
+  --surface-fg: #121417;
+  --muted: #3b1a08;
+  --surface-muted: #5f6670;
+  --accent: #121417;
+  --on-accent: #f6f5f1;
+  --line: #8a3208;
+  --danger: #b3122b;
+  --ok: #0b7a72;
+  --scrim: rgba(18, 20, 23, 0.55);
+  /* logo */
+  --wm-text: #121417;
+  --wm-accent: #121417;
+  --wm-cap: #121417;
+  --wm-brim: #f6f5f1;
+  --tagline-accent: #f6f5f1;
+  /* map */
+  --map-land: #f1eee6;
+  --map-water: #cfe3ec;
+  --map-park: #d9e7d2;
+  --map-grid: #e4e0d6;
+  --map-road: #ffffff;
+  --map-user: #0e9f94;
+}
+
+[data-theme="dark"] {
+  --bg: #121417;
+  --fg: #f6f5f1;
+  --surface: #2a2e35;
+  --surface-fg: #f6f5f1;
+  --muted: #aeb4bc;
+  --surface-muted: #aeb4bc;
+  --accent: #ff6b1a;
+  --on-accent: #121417;
+  --line: #3a3f48;
+  --danger: #ff6b7d;
+  --ok: #4fc3b8;
+  --scrim: rgba(0, 0, 0, 0.65);
+  --wm-text: #f6f5f1;
+  --wm-accent: #ff6b1a;
+  --wm-cap: #f6f5f1;
+  --wm-brim: #ff6b1a;
+  --tagline-accent: #ff6b1a;
+  --map-land: #1a1e23;
+  --map-water: #14212b;
+  --map-park: #15231d;
+  --map-grid: #252a31;
+  --map-road: #323843;
+  --map-user: #4fc3b8;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-surface: var(--surface);
+  --color-surface-fg: var(--surface-fg);
+  --color-muted: var(--muted);
+  --color-surface-muted: var(--surface-muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-wordmark: var(--font-chakra), system-ui, sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* Splash: the logo holds for about a second, then the layer slides up off screen. */
+@keyframes splash-out {
+  0%,
+  60% {
+    transform: translateY(0);
+    visibility: visible;
+  }
+  100% {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+.splash-layer {
+  animation: splash-out 1.8s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-layer {
+    animation: none;
+    display: none;
+  }
+}

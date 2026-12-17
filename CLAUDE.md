@@ -142,4 +142,8 @@ featured/sponsored placements, affiliates, news/media.
   (bikes/cars/both), location primer, Home (map), Home with location off (list), Rides tab, nobody-nearby
   state, ride details before and after RSVP, create ride, share, profile, settings (sign out, delete
   account), report/block sheet, offline state. Dark vs orange as the app's main look is still open.
-- Next: run prompts/session-1.md in Claude Code (Home uses the map layout with mock rides).
+- Session 1 built (PR open): Next.js app scaffolded; splash + Google sign-in with tagline; protected routes (proxy.ts);
+  Home with static map of mock rides and Ride Now placeholder (no location request); bottom nav; Rides placeholder;
+  Profile with Orange/Dark switch, sign out and delete account; PWA manifest, placeholder icons, service worker.
+  Orange is the default look, dark is the alternative. Welcome and location-primer screens are not built yet.
+- Next: build step 2 (profiles + daily activity), then step 3 (rides, and MapLibre replaces the static map).
