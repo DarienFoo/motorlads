@@ -19,7 +19,7 @@ people back every week and every share link brings in new users.
   gestures, native-feeling sheets), works one-handed at a meetup with bad signal.
   Polish and reliability beat feature count. If a screen feels clunky, fix it
   before adding the next feature.
-- Markets: launch in APAC; pilot first in Europe through friends. Build for any
+- Markets: launch and pilot in APAC, starting in Malaysia, then go global. Build for any
   country from day one (UTC times, local time zones, i18n, no country-only logic).
 
 Later revenue (all paid by businesses; none of it is built in the MVP):
