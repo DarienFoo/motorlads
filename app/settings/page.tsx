@@ -16,7 +16,7 @@ export default async function SettingsPage() {
 
   return (
     <main className="flex h-dvh flex-col bg-bg text-fg">
-      <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
+      <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-[calc(1rem+env(safe-area-inset-top))]">
         <Link
           href="/profile"
           aria-label={t.settings.back}

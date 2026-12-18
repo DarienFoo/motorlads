@@ -33,17 +33,17 @@ export function HomeScreen({ rides }: { rides: MockRide[] }) {
         </div>
         {/* Fade so the header stays readable over the map */}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-[150px]"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[calc(150px+env(safe-area-inset-top))]"
           style={{
             background:
               "linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 45%, transparent 100%)",
           }}
         />
-        <header className="absolute inset-x-5 top-6 flex items-center justify-between">
+        <header className="absolute inset-x-5 top-[calc(1.5rem+env(safe-area-inset-top))] flex items-center justify-between">
           <Wordmark size="sm" />
           <AvatarLink />
         </header>
-        <div className="absolute left-5 top-[84px] flex gap-2">
+        <div className="absolute left-5 top-[calc(84px+env(safe-area-inset-top))] flex gap-2">
           <span className="inline-flex h-9 items-center rounded-full bg-accent px-3.5 text-[13px] font-bold text-on-accent">
             {t.home.chipTime}
           </span>

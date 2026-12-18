@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 
 export default function ProfilePage() {
   return (
-    <div className="px-5 pb-6 pt-6">
+    <div className="px-5 pb-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
       <div className="mb-3 flex items-center justify-between">
         <h1 className="font-display text-[30px] font-extrabold leading-tight" style={{ fontStretch: "112%" }}>
           {t.profile.title}

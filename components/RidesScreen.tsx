@@ -20,7 +20,7 @@ export function RidesScreen({ rides }: { rides: MockRide[] }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between px-5 pb-4 pt-6">
+      <div className="flex items-center justify-between px-5 pb-4 pt-[calc(1.5rem+env(safe-area-inset-top))]">
         <h1 className="font-display text-[30px] font-extrabold leading-tight" style={{ fontStretch: "112%" }}>
           {t.rides.title}
         </h1>
