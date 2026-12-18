@@ -48,6 +48,10 @@ export const en = {
     greetingNoName: (count: number) =>
       `${count} ${count === 1 ? "ride" : "rides"} near you`,
     chipTime: "Next 2 hours",
+    chipToday: "Today",
+    chipWeek: "This week",
+    chipAll: "All upcoming",
+    timeFilterLabel: "When",
     chipVehicles: "Bikes and cars",
     rideNow: "Ride now",
     rideNowSheetTitle: "Rolling out in the next 2 hours",
@@ -64,6 +68,9 @@ export const en = {
     seeMap: "Show one",
     quiet: "Quiet out there",
     quietBody: "Nobody is rolling in the next 2 hours near you. Hit Ride now to start one for 30 minutes from now and share the link.",
+    quietWindow: "Nothing in this window",
+    quietBodyWindow: "No rides start in this time range. Try All upcoming, or hit Ride now to start one.",
+    quietBodyAll: "There are no upcoming rides near you yet. Hit Ride now to start one for 30 minutes from now and share the link.",
     filterLabel: (label: string) => `Vehicle filter: ${label}. Tap to change`,
   },
   ride: {
