@@ -1,0 +1,122 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export type Vehicle = "bike" | "car" | "both";
+
+// A ride as shown in lists and on the map. The position is the APPROXIMATE one (a ~1 km grid);
+// the exact meet point only comes back from ride_detail for the organiser and riders who joined.
+export type Ride = {
+  id: string;
+  title: string;
+  vehicle: Vehicle;
+  startsAtUtc: string;
+  timeZone: string;
+  area: string | null;
+  lat: number;
+  lng: number;
+  // Whole km from the rider's position for this one request. null when no position was shared.
+  distanceKm: number | null;
+  going: number;
+  joined: boolean;
+  mine: boolean;
+};
+
+export type RideDetail = Ride & {
+  notes: string | null;
+  cancelled: boolean;
+  organiserName: string;
+  placeName: string | null;
+  placeAddress: string | null;
+  spot: { lat: number; lng: number } | null;
+};
+
+type Row = Record<string, unknown>;
+
+function toRide(r: Row): Ride {
+  return {
+    id: String(r.id),
+    title: String(r.title),
+    vehicle: r.vehicle_type as Vehicle,
+    startsAtUtc: new Date(String(r.starts_at)).toISOString(),
+    timeZone: String(r.time_zone),
+    area: (r.area_label as string | null) ?? null,
+    lat: Number(r.approx_lat),
+    lng: Number(r.approx_lng),
+    distanceKm: r.distance_km == null ? null : Number(r.distance_km),
+    going: Number(r.going),
+    joined: Boolean(r.joined),
+    mine: Boolean(r.mine),
+  };
+}
+
+function toDetail(r: Row): RideDetail {
+  return {
+    ...toRide(r),
+    notes: (r.notes as string | null) ?? null,
+    cancelled: r.status === "cancelled",
+    organiserName: String(r.organiser_name ?? ""),
+    placeName: (r.place_name as string | null) ?? null,
+    placeAddress: (r.place_address as string | null) ?? null,
+    spot: r.spot_lat == null || r.spot_lng == null ? null : { lat: Number(r.spot_lat), lng: Number(r.spot_lng) },
+  };
+}
+
+// Upcoming open rides, soonest first. Pass the rider's position to get distances; it is used
+// for this call only and never saved.
+export async function fetchRides(
+  supabase: SupabaseClient,
+  position?: { lat: number; lng: number },
+): Promise<{ rides: Ride[]; error: string | null }> {
+  const { data, error } = await supabase.rpc("list_rides", position ? { p_lat: position.lat, p_lng: position.lng } : {});
+  if (error) return { rides: [], error: error.code || error.message };
+  return { rides: ((data ?? []) as Row[]).map(toRide), error: null };
+}
+
+export async function fetchRide(
+  supabase: SupabaseClient,
+  id: string,
+): Promise<{ ride: RideDetail | null; error: string | null }> {
+  const { data, error } = await supabase.rpc("ride_detail", { p_id: id });
+  if (error) return { ride: null, error: error.code || error.message };
+  const row = ((data ?? []) as Row[])[0];
+  return { ride: row ? toDetail(row) : null, error: null };
+}
+
+export function formatRideTime(ride: Pick<Ride, "startsAtUtc" | "timeZone">) {
+  const parts = new Intl.DateTimeFormat("en", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZone: ride.timeZone,
+  }).formatToParts(new Date(ride.startsAtUtc));
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return { time: `${get("hour")}:${get("minute")}`, period: get("dayPeriod").toUpperCase() };
+}
+
+// "Today", "Tomorrow" or the weekday, worked out in the ride's own time zone.
+export function dayLabel(ride: Pick<Ride, "startsAtUtc" | "timeZone">, now = new Date()) {
+  const key = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: ride.timeZone }).format(d);
+  const date = new Date(ride.startsAtUtc);
+  if (key(date) === key(now)) return "Today";
+  if (key(date) === key(new Date(now.getTime() + 86_400_000))) return "Tomorrow";
+  return new Intl.DateTimeFormat("en", { weekday: "long", timeZone: ride.timeZone }).format(date);
+}
+
+// "Asia/Kuala_Lumpur" -> "Kuala Lumpur"
+export function timeZoneCity(timeZone: string) {
+  return (timeZone.split("/").pop() ?? timeZone).replace(/_/g, " ");
+}
+
+// Starting within the next 2 hours (or began in the last 30 minutes): what Home shows.
+export function startsSoon(ride: Pick<Ride, "startsAtUtc">, now = new Date()) {
+  const ms = new Date(ride.startsAtUtc).getTime() - now.getTime();
+  return ms <= 2 * 3600_000 && ms > -30 * 60_000;
+}
+
+export function mapLinks(spot: { lat: number; lng: number }, name: string) {
+  const ll = `${spot.lat},${spot.lng}`;
+  return {
+    google: `https://www.google.com/maps/search/?api=1&query=${ll}`,
+    waze: `https://waze.com/ul?ll=${ll}&navigate=yes`,
+    apple: `https://maps.apple.com/?ll=${ll}&q=${encodeURIComponent(name)}`,
+  };
+}

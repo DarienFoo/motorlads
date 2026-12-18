@@ -1,22 +1,19 @@
+import Link from "next/link";
 import { Icon } from "@/components/Icon";
-import { formatRideTime, type MockRide } from "@/lib/mock-rides";
+import { formatRideTime, type Ride } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 const vehicleLabel = { bike: t.ride.bikes, car: t.ride.cars, both: t.ride.both } as const;
 
-export function RideCard({
-  ride,
-  highlight = false,
-  showDistance = true,
-}: {
-  ride: MockRide;
-  highlight?: boolean;
-  showDistance?: boolean;
-}) {
+// One ride in a list. Tapping opens its details.
+export function RideCard({ ride, highlight = false }: { ride: Ride; highlight?: boolean }) {
   const { time, period } = formatRideTime(ride);
+  const where = ride.distanceKm != null ? t.ride.km(ride.distanceKm) : ride.area;
+  const status = ride.mine ? t.ride.organising : ride.joined ? t.ride.youreIn : t.ride.going(ride.going);
   return (
-    <div
-      className={`flex min-h-14 items-center gap-3 rounded-[18px] bg-surface px-3.5 py-3 text-surface-fg ${
+    <Link
+      href={`/rides/${ride.id}`}
+      className={`flex min-h-14 items-center gap-3 rounded-[18px] bg-surface px-3.5 py-3 text-surface-fg active:scale-[0.99] ${
         highlight ? "border-[1.5px] border-accent" : "border-[1.5px] border-transparent"
       }`}
     >
@@ -27,15 +24,18 @@ export function RideCard({
       <div className="min-w-0 flex-1">
         <div className="truncate text-[15px] font-bold">{ride.title}</div>
         <div className="mt-0.5 truncate text-[13px] text-surface-muted">
-          {vehicleLabel[ride.vehicle]} · {showDistance ? t.ride.km(ride.distanceKm) : ride.area} ·{" "}
-          {ride.joined ? t.ride.youreIn : t.ride.going(ride.going)}
+          {[vehicleLabel[ride.vehicle], where, status].filter(Boolean).join(" · ")}
         </div>
       </div>
-      {ride.joined && (
+      {ride.joined || ride.mine ? (
         <span className="text-ok">
           <Icon name="check" size={20} strokeWidth={3} />
         </span>
+      ) : (
+        <span className="text-surface-muted">
+          <Icon name="chev" size={20} />
+        </span>
       )}
-    </div>
+    </Link>
   );
 }

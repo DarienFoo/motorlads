@@ -1,0 +1,240 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { Icon, type IconName } from "@/components/Icon";
+import { MeetPointPicker, type MeetPoint } from "@/components/MeetPointPicker";
+import { createClient } from "@/lib/supabase/client";
+import type { Vehicle } from "@/lib/rides";
+import { t } from "@/lib/i18n";
+
+const quick = [
+  { key: "in30", minutes: 30, label: t.createRide.in30 },
+  { key: "in1h", minutes: 60, label: t.createRide.in1h },
+  { key: "in2h", minutes: 120, label: t.createRide.in2h },
+  { key: "tomorrow", minutes: 1440, label: t.createRide.tomorrow },
+] as const;
+
+type When = (typeof quick)[number]["key"] | "custom";
+
+const vehicles: { value: Vehicle; label: string }[] = [
+  { value: "bike", label: t.ride.bikes },
+  { value: "car", label: t.ride.cars },
+  { value: "both", label: t.welcome.both },
+];
+
+function Field({ icon, error, children }: { icon: IconName; error?: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      className={`mb-3 flex items-start gap-3.5 rounded-[18px] border-[1.5px] bg-surface px-4 py-3.5 text-surface-fg ${
+        error ? "border-danger" : "border-transparent"
+      }`}
+    >
+      <span className="mt-3 shrink-0">
+        <Icon name={icon} />
+      </span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+const labelClass = "block text-[11px] font-bold uppercase tracking-[0.06em] text-surface-muted";
+
+// Start a ride: a name, a time, where to meet, who it's for. Times are saved in UTC and shown in
+// the ride's time zone (taken from this phone, which is where the ride starts).
+export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) {
+  const router = useRouter();
+  const [title, setTitle] = useState("");
+  const [when, setWhen] = useState<When>("in30");
+  const [custom, setCustom] = useState("");
+  const [point, setPoint] = useState<MeetPoint | null>(null);
+  const [vehicle, setVehicle] = useState<Vehicle>(defaultVehicle);
+  const [notes, setNotes] = useState("");
+  const [now, setNow] = useState(() => new Date());
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [tried, setTried] = useState(false);
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
+  function startsAt(): Date | null {
+    if (when === "custom") return custom ? new Date(custom) : null;
+    const minutes = quick.find((q) => q.key === when)!.minutes;
+    const d = new Date(now.getTime() + minutes * 60_000);
+    d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
+    return d;
+  }
+
+  const start = startsAt();
+  const preview = start
+    ? new Intl.DateTimeFormat("en", { weekday: "short", hour: "numeric", minute: "2-digit" }).format(start)
+    : "";
+  const timeZone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
+
+  const nameBad = tried && title.trim().length === 0;
+  const meetBad = tried && (!point || point.placeName.trim().length === 0);
+  const timeProblem =
+    start && start.getTime() < now.getTime() - 60_000
+      ? t.createRide.pastError
+      : start && start.getTime() > now.getTime() + 14 * 86_400_000
+        ? t.createRide.farError
+        : tried && !start
+          ? t.createRide.pastError
+          : null;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setTried(true);
+    setProblem(null);
+    if (title.trim().length === 0 || !point || point.placeName.trim().length === 0 || !start || timeProblem) return;
+    setBusy(true);
+    const { data, error } = await createClient().rpc("create_ride", {
+      p_title: title.trim(),
+      p_vehicle: vehicle,
+      p_starts_at: start.toISOString(),
+      p_time_zone: timeZone,
+      p_lat: point.lat,
+      p_lng: point.lng,
+      p_place_name: point.placeName.trim(),
+      p_place_address: point.placeAddress,
+      p_area_label: point.area,
+      p_notes: notes.trim() || null,
+      p_place_id: point.placeId,
+    });
+    if (error || !data) {
+      console.error("create_ride failed", error);
+      setBusy(false);
+      setProblem(`${t.createRide.failed} (${error?.code || error?.message || "unknown"})`);
+      return;
+    }
+    router.replace(`/rides/${data}`);
+    router.refresh();
+  }
+
+  return (
+    <main className="flex h-dvh flex-col bg-bg text-fg">
+      <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-[calc(1rem+env(safe-area-inset-top))]">
+        <Link
+          href="/rides"
+          aria-label={t.createRide.back}
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-surface-fg active:scale-95"
+        >
+          <Icon name="back" />
+        </Link>
+        <h1 className="flex-1 text-center text-[17px] font-bold">{t.createRide.title}</h1>
+        <span className="w-11" />
+      </div>
+
+      <form id="create-ride" onSubmit={submit} noValidate className="flex-1 overflow-y-auto px-5 pb-4 pt-1">
+        <Field icon="flag" error={nameBad}>
+          <label htmlFor="ride-title" className={labelClass}>
+            {t.createRide.name}
+          </label>
+          <input
+            id="ride-title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            maxLength={80}
+            placeholder={t.createRide.namePlaceholder}
+            autoComplete="off"
+            className="block w-full bg-transparent py-0.5 text-base font-medium outline-none placeholder:text-surface-muted"
+          />
+        </Field>
+        {nameBad && <p className="-mt-1 mb-3 ml-1 text-[13px] font-semibold">{t.createRide.nameError}</p>}
+
+        <Field icon="clock" error={Boolean(timeProblem)}>
+          <span className={labelClass}>{t.createRide.when}</span>
+          <b className="mt-0.5 block text-base" suppressHydrationWarning>
+            {preview || "\u00a0"}
+          </b>
+          <span className="block text-[13px] text-surface-muted" suppressHydrationWarning>
+            {when === "in30" ? t.createRide.thirtyFromNow : timeZone.split("/").pop()?.replace(/_/g, " ")}
+          </span>
+          <div role="group" aria-label={t.createRide.when} className="mt-2.5 flex flex-wrap gap-2">
+            {[...quick.map((q) => ({ key: q.key as When, label: q.label })), { key: "custom" as When, label: t.createRide.custom }].map(
+              (q) => (
+                <button
+                  key={q.key}
+                  type="button"
+                  aria-pressed={when === q.key}
+                  onClick={() => setWhen(q.key)}
+                  className={`h-9 rounded-full border-[1.5px] px-3 text-[13px] font-semibold ${
+                    when === q.key ? "border-accent bg-accent text-on-accent" : "border-line"
+                  }`}
+                >
+                  {q.label}
+                </button>
+              ),
+            )}
+          </div>
+          {when === "custom" && (
+            <input
+              type="datetime-local"
+              aria-label={t.createRide.customLabel}
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              className="mt-2.5 block w-full rounded-xl border-[1.5px] border-line bg-transparent px-3 py-2 text-base"
+            />
+          )}
+        </Field>
+        {timeProblem && <p className="-mt-1 mb-3 ml-1 text-[13px] font-semibold">{timeProblem}</p>}
+
+        <Field icon="pin" error={meetBad}>
+          <MeetPointPicker value={point} onChange={setPoint} error={meetBad} />
+        </Field>
+
+        <div className="mb-2 mt-1.5 text-xs font-bold uppercase tracking-[0.06em] text-muted">{t.createRide.whoFor}</div>
+        <div role="group" aria-label={t.createRide.whoFor} className="mb-3 flex gap-1 rounded-[14px] bg-surface p-1">
+          {vehicles.map((v) => (
+            <button
+              key={v.value}
+              type="button"
+              aria-pressed={vehicle === v.value}
+              onClick={() => setVehicle(v.value)}
+              className={`h-10 flex-1 rounded-[10px] text-sm font-bold ${
+                vehicle === v.value ? "bg-accent text-on-accent" : "text-surface-muted"
+              }`}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+
+        <Field icon="notes">
+          <label htmlFor="ride-notes" className={labelClass}>
+            {t.createRide.notes}
+          </label>
+          <textarea
+            id="ride-notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            rows={2}
+            maxLength={500}
+            placeholder={t.createRide.notesPlaceholder}
+            className="block w-full resize-none bg-transparent py-0.5 text-base font-medium outline-none placeholder:text-surface-muted"
+          />
+        </Field>
+        {problem && (
+          <p role="alert" className="mb-2 text-sm font-semibold text-danger">
+            {problem}
+          </p>
+        )}
+      </form>
+
+      <div className="px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+        <button
+          type="submit"
+          form="create-ride"
+          disabled={busy}
+          className="flex h-14 w-full items-center justify-center rounded-2xl bg-accent text-base font-bold text-on-accent active:scale-[0.98] disabled:opacity-60"
+        >
+          {busy ? t.createRide.creating : t.createRide.create}
+        </button>
+      </div>
+    </main>
+  );
+}

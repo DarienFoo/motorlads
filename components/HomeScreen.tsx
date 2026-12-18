@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AvatarLink } from "@/components/AvatarLink";
 import { HomeGreeting } from "@/components/HomeGreeting";
 import { Icon } from "@/components/Icon";
-import { MapPicture } from "@/components/MapPicture";
 import { RideCard } from "@/components/RideCard";
+import { RideMap } from "@/components/RideMap";
 import { RideNowButton } from "@/components/RideNowButton";
 import { Wordmark } from "@/components/Wordmark";
-import type { MockRide } from "@/lib/mock-rides";
+import { createClient } from "@/lib/supabase/client";
+import { readPositionIfAllowed, type LatLng } from "@/lib/map";
+import { fetchRides, startsSoon, type Ride } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 type Filter = "all" | "bike" | "car";
@@ -16,21 +18,43 @@ const nextFilter: Record<Filter, Filter> = { all: "bike", bike: "car", car: "all
 const filterLabel: Record<Filter, string> = { all: t.home.chipVehicles, bike: t.ride.bikes, car: t.ride.cars };
 
 // Home: a map of rides starting in the next 2 hours, with the nearest one in the sheet below.
-// Rides are sample data for now. Each is drawn as an approximate area, never the exact spot.
-export function HomeScreen({ rides }: { rides: MockRide[] }) {
+// Each ride is drawn as an approximate area, never the exact spot.
+export function HomeScreen({ initialRides, loadError }: { initialRides: Ride[]; loadError: string | null }) {
+  const [rides, setRides] = useState(initialRides);
+  const [me, setMe] = useState<LatLng | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [showList, setShowList] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
 
-  const soon = rides.filter((r) => r.soon && (filter === "all" || r.vehicle === filter || r.vehicle === "both"));
+  // If location is already allowed, read the position once for this visit and ask for rides with
+  // distances. The position is used for this one query and the dot on the map, never stored.
+  useEffect(() => {
+    let cancelled = false;
+    readPositionIfAllowed().then(async (pos) => {
+      if (!pos || cancelled) return;
+      setMe(pos);
+      const res = await fetchRides(createClient(), pos);
+      if (!cancelled && !res.error) setRides(res.rides);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const now = new Date();
+  const soon = rides.filter((r) => startsSoon(r, now) && (filter === "all" || r.vehicle === filter || r.vehicle === "both"));
   const selected = soon.find((r) => r.id === picked) ?? soon[0];
 
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden">
       <div className="relative flex-1">
-        <div className="absolute inset-x-0 top-0 -bottom-8">
-          <MapPicture rides={soon} selectedId={selected?.id} onSelect={setPicked} />
-        </div>
+        <RideMap
+          rides={soon}
+          selectedId={selected?.id}
+          onSelect={setPicked}
+          me={me}
+          padding={{ top: 160, bottom: 50, left: 50, right: 50 }}
+        />
         {/* Fade so the header stays readable over the map */}
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-[calc(150px+env(safe-area-inset-top))]"
@@ -39,9 +63,11 @@ export function HomeScreen({ rides }: { rides: MockRide[] }) {
               "linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 80%, transparent) 45%, transparent 100%)",
           }}
         />
-        <header className="absolute inset-x-5 top-[calc(1.5rem+env(safe-area-inset-top))] flex items-center justify-between">
+        <header className="pointer-events-none absolute inset-x-5 top-[calc(1.5rem+env(safe-area-inset-top))] flex items-center justify-between">
           <Wordmark size="sm" />
-          <AvatarLink />
+          <span className="pointer-events-auto">
+            <AvatarLink />
+          </span>
         </header>
         <div className="absolute left-5 top-[calc(84px+env(safe-area-inset-top))] flex gap-2">
           <span className="inline-flex h-9 items-center rounded-full bg-accent px-3.5 text-[13px] font-bold text-on-accent">
@@ -57,14 +83,15 @@ export function HomeScreen({ rides }: { rides: MockRide[] }) {
             {filterLabel[filter]}
           </button>
         </div>
-        <p className="absolute bottom-10 left-5 rounded-full bg-bg/90 px-3 text-xs font-semibold leading-[26px] text-fg">
-          {t.home.sampleBadge}
-        </p>
       </div>
 
       <section className="relative z-10 rounded-t-3xl bg-bg px-5 pb-3.5 shadow-[0_-8px_24px_rgba(0,0,0,0.3)]">
         <div className="mx-auto mb-3 mt-2.5 h-1 w-10 rounded-full bg-line" />
-        {soon.length > 0 ? (
+        {loadError ? (
+          <p role="alert" className="pb-2 text-sm font-semibold text-danger">
+            {t.home.loadFailed} <span className="font-normal opacity-70">({loadError})</span>
+          </p>
+        ) : soon.length > 0 ? (
           <>
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <HomeGreeting count={soon.length} />
@@ -98,7 +125,7 @@ export function HomeScreen({ rides }: { rides: MockRide[] }) {
           </div>
         )}
         <div className="pt-3.5">
-          <RideNowButton />
+          <RideNowButton soon={soon} />
         </div>
       </section>
     </div>

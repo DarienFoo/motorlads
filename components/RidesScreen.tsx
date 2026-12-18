@@ -1,21 +1,27 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { RideCard } from "@/components/RideCard";
-import type { MockRide } from "@/lib/mock-rides";
+import { dayLabel, type Ride } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 type Tab = "nearby" | "going" | "mine";
 const tabs: Tab[] = ["nearby", "going", "mine"];
 
 // Rides tab: Nearby, Going and Mine. Sample rides for now; starting a ride arrives next.
-export function RidesScreen({ rides }: { rides: MockRide[] }) {
+export function RidesScreen({ rides, loadError }: { rides: Ride[]; loadError: string | null }) {
   const [tab, setTab] = useState<Tab>("nearby");
-  const [note, setNote] = useState(false);
 
-  const list = tab === "nearby" ? rides.filter((r) => !r.joined) : tab === "going" ? rides.filter((r) => r.joined) : [];
-  const days = [...new Set(list.map((r) => r.dayLabel))];
+  const list =
+    tab === "nearby"
+      ? rides.filter((r) => !r.joined && !r.mine)
+      : tab === "going"
+        ? rides.filter((r) => r.joined && !r.mine)
+        : rides.filter((r) => r.mine);
+  const labelled = list.map((r) => ({ ride: r, day: dayLabel(r) }));
+  const days = [...new Set(labelled.map((x) => x.day))];
   const [emptyTitle, emptyBody] = t.rides.empty[tab];
 
   return (
@@ -24,18 +30,17 @@ export function RidesScreen({ rides }: { rides: MockRide[] }) {
         <h1 className="font-display text-[30px] font-extrabold leading-tight" style={{ fontStretch: "112%" }}>
           {t.rides.title}
         </h1>
-        <button
-          type="button"
-          onClick={() => setNote(true)}
+        <Link
+          href="/rides/new"
           className="inline-flex h-11 items-center gap-1.5 rounded-full bg-accent px-4 text-sm font-bold text-on-accent active:scale-[0.98]"
         >
           <Icon name="plus" size={18} strokeWidth={3} />
           {t.rides.newRide}
-        </button>
+        </Link>
       </div>
-      {note && (
-        <p role="status" className="px-5 pb-2 text-xs font-semibold text-muted">
-          {t.rides.newRideSoon}
+      {loadError && (
+        <p role="alert" className="px-5 pb-2 text-sm font-semibold text-danger">
+          {t.home.loadFailed} <span className="font-normal opacity-70">({loadError})</span>
         </p>
       )}
       <div className="px-5">
@@ -62,15 +67,14 @@ export function RidesScreen({ rides }: { rides: MockRide[] }) {
               <section key={day}>
                 <h2 className="mb-2 mt-[18px] text-xs font-bold uppercase tracking-[0.06em] text-muted">{day}</h2>
                 <div className="flex flex-col gap-2.5">
-                  {list
-                    .filter((r) => r.dayLabel === day)
-                    .map((r) => (
-                      <RideCard key={r.id} ride={r} />
+                  {labelled
+                    .filter((x) => x.day === day)
+                    .map((x) => (
+                      <RideCard key={x.ride.id} ride={x.ride} />
                     ))}
                 </div>
               </section>
             ))}
-            <p className="mt-5 text-center text-xs text-muted">{t.rides.sampleNote}</p>
           </>
         ) : (
           <div className="mt-6 flex flex-col items-start gap-2">
