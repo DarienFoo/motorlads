@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { MeetPointPicker, type MeetPoint } from "@/components/MeetPointPicker";
 import { createClient } from "@/lib/supabase/client";
-import type { Vehicle } from "@/lib/rides";
+import type { RideDetail, Vehicle } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 const quick = [
@@ -41,16 +41,33 @@ function Field({ icon, error, children }: { icon: IconName; error?: boolean; chi
 
 const labelClass = "block text-[11px] font-bold uppercase tracking-[0.06em] text-surface-muted";
 
+// "2026-12-18T09:30" in this phone's time zone, the format a datetime-local input wants.
+function toLocalInput(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 // Start a ride: a name, a time, where to meet, who it's for. Times are saved in UTC and shown in
 // the ride's time zone (taken from this phone, which is where the ride starts).
-export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) {
+export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehicle; edit?: RideDetail }) {
   const router = useRouter();
-  const [title, setTitle] = useState("");
-  const [when, setWhen] = useState<When>("in30");
-  const [custom, setCustom] = useState("");
-  const [point, setPoint] = useState<MeetPoint | null>(null);
-  const [vehicle, setVehicle] = useState<Vehicle>(defaultVehicle);
-  const [notes, setNotes] = useState("");
+  const [title, setTitle] = useState(edit?.title ?? "");
+  const [when, setWhen] = useState<When>(edit ? "custom" : "in30");
+  const [custom, setCustom] = useState(edit ? toLocalInput(new Date(edit.startsAtUtc)) : "");
+  const [point, setPoint] = useState<MeetPoint | null>(
+    edit?.spot
+      ? {
+          lat: edit.spot.lat,
+          lng: edit.spot.lng,
+          placeName: edit.placeName ?? "",
+          placeAddress: edit.placeAddress,
+          placeId: null,
+          area: edit.area,
+        }
+      : null,
+  );
+  const [vehicle, setVehicle] = useState<Vehicle>(edit?.vehicle ?? defaultVehicle);
+  const [notes, setNotes] = useState(edit?.notes ?? "");
   const [now, setNow] = useState(() => new Date());
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -77,8 +94,10 @@ export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) 
 
   const nameBad = tried && title.trim().length === 0;
   const meetBad = tried && !point;
-  const timeProblem =
-    start && start.getTime() < now.getTime() - 60_000
+  const unchangedTime = Boolean(edit && start && start.getTime() === new Date(edit.startsAtUtc).getTime());
+  const timeProblem = unchangedTime
+    ? null
+    : start && start.getTime() < now.getTime() - 60_000
       ? t.createRide.pastError
       : start && start.getTime() > now.getTime() + 14 * 86_400_000
         ? t.createRide.farError
@@ -92,7 +111,7 @@ export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) 
     setProblem(null);
     if (title.trim().length === 0 || !point || !start || timeProblem) return;
     setBusy(true);
-    const { data, error } = await createClient().rpc("create_ride", {
+    const fields = {
       p_title: title.trim(),
       p_vehicle: vehicle,
       p_starts_at: start.toISOString(),
@@ -104,14 +123,18 @@ export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) 
       p_area_label: point.area,
       p_notes: notes.trim() || null,
       p_place_id: point.placeId,
-    });
-    if (error || !data) {
-      console.error("create_ride failed", error);
+    };
+    const { data, error } = edit
+      ? await createClient().rpc("update_ride", { p_id: edit.id, ...fields })
+      : await createClient().rpc("create_ride", fields);
+    const id = edit ? edit.id : (data as string | null);
+    if (error || !id) {
+      console.error(edit ? "update_ride failed" : "create_ride failed", error);
       setBusy(false);
-      setProblem(`${t.createRide.failed} (${error?.code || error?.message || "unknown"})`);
+      setProblem(`${edit ? t.createRide.saveFailed : t.createRide.failed} (${error?.code || error?.message || "unknown"})`);
       return;
     }
-    router.replace(`/rides/${data}`);
+    router.replace(`/rides/${id}`);
     router.refresh();
   }
 
@@ -119,13 +142,13 @@ export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) 
     <main className="flex h-dvh flex-col bg-bg text-fg">
       <div className="flex items-center justify-between gap-3 px-5 pb-3 pt-[calc(1rem+env(safe-area-inset-top))]">
         <Link
-          href="/rides"
+          href={edit ? `/rides/${edit.id}` : "/rides"}
           aria-label={t.createRide.back}
           className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-surface-fg active:scale-95"
         >
           <Icon name="back" />
         </Link>
-        <h1 className="flex-1 text-center text-[17px] font-bold">{t.createRide.title}</h1>
+        <h1 className="flex-1 text-center text-[17px] font-bold">{edit ? t.createRide.editTitle : t.createRide.title}</h1>
         <span className="w-11" />
       </div>
 
@@ -232,7 +255,7 @@ export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) 
           disabled={busy}
           className="flex h-14 w-full items-center justify-center rounded-2xl bg-accent text-base font-bold text-on-accent active:scale-[0.98] disabled:opacity-60"
         >
-          {busy ? t.createRide.creating : t.createRide.create}
+          {busy ? (edit ? t.createRide.saving : t.createRide.creating) : edit ? t.createRide.save : t.createRide.create}
         </button>
       </div>
     </main>

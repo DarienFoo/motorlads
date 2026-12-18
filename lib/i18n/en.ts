@@ -90,6 +90,7 @@ export const en = {
     imIn: "I'm in",
     cantMake: "Can't make it",
     cancelRide: "Cancel ride",
+    editRide: "Edit ride",
     cancelTitle: "Cancel this ride?",
     cancelBody: "People who joined will see it as cancelled. This can't be undone.",
     keep: "Keep ride",
@@ -103,6 +104,10 @@ export const en = {
   },
   createRide: {
     title: "New ride",
+    editTitle: "Edit ride",
+    save: "Save changes",
+    saving: "Saving...",
+    saveFailed: "We couldn't save your changes. Please try again.",
     name: "Name",
     namePlaceholder: "Sunset run",
     nameError: "Give your ride a name.",

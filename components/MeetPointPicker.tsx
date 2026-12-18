@@ -51,11 +51,12 @@ export function MeetPointPicker({
   const box = useRef<HTMLDivElement>(null);
   const token = useRef<google.maps.places.AutocompleteSessionToken | null>(null);
   const valueRef = useRef(value);
+  // When editing, start from the ride's saved spot so the first map "idle" doesn't blank its name.
   const placeRef = useRef<{ placeId: string | null; name: string; address: string | null; area: string | null }>({
-    placeId: null,
-    name: "",
-    address: null,
-    area: null,
+    placeId: value?.placeId ?? null,
+    name: value?.placeName ?? "",
+    address: value?.placeAddress ?? null,
+    area: value?.area ?? null,
   });
 
   const onChangeRef = useRef(onChange);
