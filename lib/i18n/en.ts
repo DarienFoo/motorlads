@@ -34,6 +34,12 @@ export const en = {
   map: {
     notSetUp: "The map isn't set up yet.",
     failed: "The map couldn't load. Check your connection and try again.",
+    unavailable: "The map isn't available right now. You can still use the list.",
+  },
+  error: {
+    title: "Something went wrong",
+    body: "That didn't work. Try again.",
+    retry: "Try again",
   },
   nav: { home: "Home", rides: "Rides", profile: "Profile" },
   home: {

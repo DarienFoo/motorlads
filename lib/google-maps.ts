@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 // Loads the Google Maps JavaScript API once, in the browser. The key is a browser key: lock it
 // to our domains in Google Cloud (see README) and cap daily usage there.
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
@@ -5,6 +7,20 @@ const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 export const googleMapsConfigured = Boolean(KEY);
 
 let loading: Promise<void> | null = null;
+
+// Google calls window.gm_authFailure when the key is rejected (wrong website restriction, API not
+// enabled, billing off). It then draws its own "Oops! Something went wrong" over the map, so we
+// remember it and let each map swap that for our own message instead.
+let authFailed = false;
+const authListeners = new Set<() => void>();
+export function subscribeMapsAuthFailure(cb: () => void) {
+  authListeners.add(cb);
+  return () => authListeners.delete(cb);
+}
+export const mapsAuthFailed = () => authFailed;
+export function useMapsAuthFailed() {
+  return useSyncExternalStore(subscribeMapsAuthFailure, mapsAuthFailed, () => false);
+}
 
 export function loadGoogleMaps(): Promise<void> {
   if (!KEY) return Promise.reject(new Error("no-key"));
@@ -16,6 +32,11 @@ export function loadGoogleMaps(): Promise<void> {
       s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(KEY)}&v=weekly&loading=async&callback=__mlMapsReady`;
       s.async = true;
       (window as unknown as Record<string, unknown>).__mlMapsReady = () => resolve();
+      (window as unknown as Record<string, unknown>).gm_authFailure = () => {
+        authFailed = true;
+        console.error("Google Maps rejected the key. Check its website restrictions, enabled APIs and billing (see README).");
+        authListeners.forEach((cb) => cb());
+      };
       s.onerror = () => {
         loading = null;
         reject(new Error("load-failed"));

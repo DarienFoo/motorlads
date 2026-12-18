@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DARK_MAP_STYLE, LIGHT_MAP_STYLE, createHtmlPin, googleMapsConfigured, loadGoogleMaps } from "@/lib/google-maps";
+import { DARK_MAP_STYLE, LIGHT_MAP_STYLE, createHtmlPin, googleMapsConfigured, loadGoogleMaps, useMapsAuthFailed } from "@/lib/google-maps";
 import { DEFAULT_CENTER, DEFAULT_ZOOM, type LatLng } from "@/lib/map";
 import { formatRideTime, type Ride } from "@/lib/rides";
 import { useTheme } from "@/lib/theme";
@@ -26,6 +26,7 @@ export function RideMap({
   padding?: Padding;
 }) {
   const theme = useTheme();
+  const authFailed = useMapsAuthFailed();
   const box = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "no-key" | "failed">(
@@ -131,10 +132,16 @@ export function RideMap({
 
   return (
     <div className="ride-map absolute inset-0">
-      <div ref={box} role="region" aria-label={t.home.mapLabel} className="absolute inset-0" />
-      {status !== "ready" && (
+      <div ref={box} role="region" aria-label={t.home.mapLabel} className={`absolute inset-0 ${authFailed ? "hidden" : ""}`} />
+      {(authFailed || status !== "ready") && (
         <p className="absolute inset-x-6 top-1/3 text-center text-sm font-semibold text-muted">
-          {status === "loading" ? "" : status === "no-key" ? t.map.notSetUp : t.map.failed}
+          {authFailed
+            ? t.map.unavailable
+            : status === "loading"
+              ? ""
+              : status === "no-key"
+                ? t.map.notSetUp
+                : t.map.failed}
         </p>
       )}
     </div>

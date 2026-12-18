@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DARK_MAP_STYLE, createHtmlPin, googleMapsConfigured, loadGoogleMaps } from "@/lib/google-maps";
+import { DARK_MAP_STYLE, createHtmlPin, googleMapsConfigured, loadGoogleMaps, useMapsAuthFailed } from "@/lib/google-maps";
 import type { LatLng } from "@/lib/map";
 import { useTheme } from "@/lib/theme";
 import { t } from "@/lib/i18n";
@@ -11,6 +11,7 @@ import { t } from "@/lib/i18n";
 export function PlaceMap({ point, exact, label }: { point: LatLng; exact: boolean; label: string }) {
   const theme = useTheme();
   const box = useRef<HTMLDivElement>(null);
+  const authFailed = useMapsAuthFailed();
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "no-key" | "failed">(
     googleMapsConfigured ? "loading" : "no-key",
@@ -66,10 +67,10 @@ export function PlaceMap({ point, exact, label }: { point: LatLng; exact: boolea
 
   return (
     <div className="ride-map relative h-full w-full">
-      <div ref={box} role="region" aria-label={label} className="absolute inset-0" />
-      {status !== "ready" && status !== "loading" && (
+      <div ref={box} role="region" aria-label={label} className={`absolute inset-0 ${authFailed ? "hidden" : ""}`} />
+      {(authFailed || (status !== "ready" && status !== "loading")) && (
         <p className="absolute inset-x-6 top-1/3 text-center text-sm font-semibold text-muted">
-          {status === "no-key" ? t.map.notSetUp : t.map.failed}
+          {authFailed ? t.map.unavailable : status === "no-key" ? t.map.notSetUp : t.map.failed}
         </p>
       )}
     </div>

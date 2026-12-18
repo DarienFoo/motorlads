@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { DARK_MAP_STYLE, googleMapsConfigured, loadGoogleMaps } from "@/lib/google-maps";
+import { DARK_MAP_STYLE, googleMapsConfigured, loadGoogleMaps, useMapsAuthFailed } from "@/lib/google-maps";
 import { DEFAULT_CENTER, readPositionIfAllowed, type LatLng } from "@/lib/map";
 import { useTheme } from "@/lib/theme";
 import { Icon } from "@/components/Icon";
@@ -45,6 +45,7 @@ export function MeetPointPicker({
   const [manual, setManual] = useState(false);
   const [manualName, setManualName] = useState("");
   const [bias, setBias] = useState<LatLng>(DEFAULT_CENTER);
+  const authFailed = useMapsAuthFailed();
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const token = useRef<google.maps.places.AutocompleteSessionToken | null>(null);
@@ -207,6 +208,9 @@ export function MeetPointPicker({
 
   if (!googleMapsConfigured) {
     return <p className="text-sm font-semibold text-danger">{t.createRide.mapNeeded}</p>;
+  }
+  if (authFailed) {
+    return <p className="text-sm font-semibold text-danger">{t.map.unavailable}</p>;
   }
 
   return (
