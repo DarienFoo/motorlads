@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DARK_MAP_STYLE, googleMapsConfigured, loadGoogleMaps, useMapsAuthFailed } from "@/lib/google-maps";
-import { DEFAULT_CENTER, readPositionIfAllowed, type LatLng } from "@/lib/map";
+import { DEFAULT_CENTER, readPositionIfAllowed, readPositionNow, type LatLng } from "@/lib/map";
 import { useTheme } from "@/lib/theme";
 import { Icon } from "@/components/Icon";
 import { t } from "@/lib/i18n";
@@ -43,6 +43,10 @@ export function MeetPointPicker({
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locFailed, setLocFailed] = useState(false);
+  // Where the map opens when the rider chose "on the map" or "my current location" (kept in memory only).
+  const startRef = useRef<LatLng | null>(null);
   const [manual, setManual] = useState(false);
   const [manualName, setManualName] = useState("");
   const [bias, setBias] = useState<LatLng>(DEFAULT_CENTER);
@@ -80,10 +84,10 @@ export function MeetPointPicker({
       .then(() => google.maps.importLibrary("maps"))
       .then(() => {
         if (cancelled || !box.current) return;
-        const start = valueRef.current ?? bias;
+        const start = valueRef.current ?? startRef.current ?? bias;
         const m = new google.maps.Map(box.current, {
           center: { lat: start.lat, lng: start.lng },
-          zoom: valueRef.current ? 17 : 15,
+          zoom: valueRef.current || startRef.current ? 17 : 15,
           disableDefaultUI: true,
           zoomControl: true,
           gestureHandling: "greedy",
@@ -194,14 +198,33 @@ export function MeetPointPicker({
     }
   }
 
-  function startManual() {
+  function startManual(center: LatLng | null) {
+    startRef.current = center;
     placeRef.current = { placeId: null, name: "", address: null, area: null };
     setManual(true);
     setManualName("");
-    onChange(null);
+    // With a known position the spot is set straight away; the rider can still drag the map.
+    onChange(
+      center ? { lat: center.lat, lng: center.lng, placeName: "", placeAddress: null, placeId: null, area: null } : null,
+    );
+  }
+
+  // Both buttons read the phone's position once. "Use my current location" needs it; "Choose on
+  // the map" opens there if it can and otherwise at the default area.
+  async function openMap(needPosition: boolean) {
+    setLocFailed(false);
+    setLocating(true);
+    const pos = await readPositionNow(needPosition ? 10_000 : 6_000);
+    setLocating(false);
+    if (!pos && needPosition) {
+      setLocFailed(true);
+      return;
+    }
+    startManual(pos ?? (needPosition ? null : bias === DEFAULT_CENTER ? null : bias));
   }
 
   function clear() {
+    startRef.current = null;
     placeRef.current = { placeId: null, name: "", address: null, area: null };
     setManual(false);
     setMap(null);
@@ -255,13 +278,30 @@ export function MeetPointPicker({
           {searchable && !searching && !searchError && shown.length === 0 && (
             <p className="border-t border-surface-fg/10 pt-2.5 text-[13px] text-surface-muted">{t.createRide.noResults}</p>
           )}
-          <button
-            type="button"
-            onClick={startManual}
-            className="mt-2 inline-flex min-h-10 items-center rounded-full border-[1.5px] border-line px-3 text-[13px] font-semibold"
-          >
-            {t.createRide.useMyPlace}
-          </button>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={locating}
+              onClick={() => openMap(true)}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[13px] font-bold text-on-accent disabled:opacity-60"
+            >
+              <Icon name="pin" size={16} />
+              {locating ? t.createRide.locating : t.createRide.useCurrent}
+            </button>
+            <button
+              type="button"
+              disabled={locating}
+              onClick={() => openMap(false)}
+              className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-line px-3 text-[13px] font-semibold disabled:opacity-60"
+            >
+              {t.createRide.useMyPlace}
+            </button>
+          </div>
+          {locFailed && (
+            <p role="alert" className="mt-2 text-[13px] font-semibold text-danger">
+              {t.createRide.locationFailed}
+            </p>
+          )}
         </>
       )}
 

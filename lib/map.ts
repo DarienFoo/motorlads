@@ -24,3 +24,17 @@ export async function readPositionIfAllowed(): Promise<LatLng | null> {
     );
   });
 }
+
+// Reads the phone's position ONCE because the rider tapped "Use my current location" or opened the
+// map picker. It only sets where this ride meets; it is never stored on the rider. Asks for
+// permission if needed. null if it was refused or timed out.
+export async function readPositionNow(timeout = 8_000): Promise<LatLng | null> {
+  if (typeof navigator === "undefined" || !("geolocation" in navigator)) return null;
+  return new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout, maximumAge: 0 },
+    );
+  });
+}
