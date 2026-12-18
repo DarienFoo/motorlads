@@ -157,4 +157,5 @@ featured/sponsored placements, affiliates, news/media.
   functions create_ride/list_rides/ride_detail/join_ride/leave_ride/cancel_ride), Create ride (Google Places
   search + move-the-map pin), ride details, real rides on Home (interactive Google map) and the Rides tab,
   join/leave/cancel. Ride Now opens a sheet of rides starting soon, or New ride set for 30 minutes from now.
+- Edit ride (0004_update_ride.sql): organiser-only update_ride function; the form is reused prefilled. New start times stay within 14 days of creation.
 - Next: share link /r/[id] + guest RSVP, activity_days, report/block, events.

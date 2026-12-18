@@ -34,7 +34,7 @@ export function ListRow({
     </>
   );
   return href ? (
-    <Link href={href} className={`${base} active:scale-[0.99]`}>
+    <Link href={href} prefetch className={`${base} active:scale-[0.99]`}>
       {body}
     </Link>
   ) : (

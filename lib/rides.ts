@@ -112,6 +112,22 @@ export function startsSoon(ride: Pick<Ride, "startsAtUtc">, now = new Date()) {
   return ms <= 2 * 3600_000 && ms > -30 * 60_000;
 }
 
+// Home's time filter. "soon" is the same 2-hour window Ride Now uses.
+export type TimeWindow = "soon" | "today" | "week" | "all";
+
+export function inWindow(ride: Pick<Ride, "startsAtUtc">, window: TimeWindow, now = new Date()) {
+  const start = new Date(ride.startsAtUtc).getTime();
+  if (start <= now.getTime() - 30 * 60_000) return false; // already well under way
+  if (window === "soon") return startsSoon(ride, now);
+  if (window === "today") {
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0); // end of today on this phone
+    return start < midnight.getTime();
+  }
+  if (window === "week") return start < now.getTime() + 7 * 86_400_000;
+  return true;
+}
+
 export function mapLinks(spot: { lat: number; lng: number }, name: string) {
   const ll = `${spot.lat},${spot.lng}`;
   return {

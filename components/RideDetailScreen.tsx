@@ -160,9 +160,14 @@ export function RideDetailScreen({ ride }: { ride: RideDetail }) {
       {!ride.cancelled && (
         <div className="flex gap-3 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
           {ride.mine ? (
-            <button type="button" disabled={busy} onClick={() => setConfirmCancel(true)} className={outline}>
-              {t.rideDetail.cancelRide}
-            </button>
+            <>
+              <Link href={`/rides/${ride.id}/edit`} className={primary}>
+                {t.rideDetail.editRide}
+              </Link>
+              <button type="button" disabled={busy} onClick={() => setConfirmCancel(true)} className={outline}>
+                {t.rideDetail.cancelRide}
+              </button>
+            </>
           ) : ride.joined ? (
             <button type="button" disabled={busy} onClick={() => run("leave_ride")} className={outline}>
               {busy ? t.rideDetail.working : t.rideDetail.cantMake}
