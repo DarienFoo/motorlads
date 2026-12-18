@@ -1,22 +1,18 @@
 "use client";
 
+import { Avatar } from "@/components/Avatar";
 import { useSession } from "@/components/SessionProvider";
 import { t } from "@/lib/i18n";
 
 const vehicleLabel = { bike: t.ride.bikes, car: t.ride.cars, both: t.ride.both } as const;
 
-export function ProfileHeader() {
-  const { name: rawName, vehicleType } = useSession();
+export function ProfileHeader({ bio }: { bio: string | null }) {
+  const { name: rawName, vehicleType, avatarPath } = useSession();
   const name = rawName || t.profile.fallbackName;
   return (
     <div className="mb-6 mt-2 flex items-center gap-4">
-      <div
-        aria-hidden
-        className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-surface text-[28px] font-bold text-surface-fg"
-      >
-        {name.charAt(0).toUpperCase()}
-      </div>
-      <div className="flex flex-col items-start gap-1.5">
+      <Avatar name={name} path={avatarPath} size={72} />
+      <div className="flex min-w-0 flex-col items-start gap-1.5">
         <div className="font-display text-[28px] font-extrabold leading-tight" style={{ fontStretch: "112%" }}>
           {name}
         </div>
@@ -25,6 +21,7 @@ export function ProfileHeader() {
             {vehicleLabel[vehicleType]}
           </span>
         )}
+        {bio && <p className="line-clamp-3 text-sm leading-[19px] text-muted">{bio}</p>}
       </div>
     </div>
   );

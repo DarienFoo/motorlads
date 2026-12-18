@@ -15,11 +15,12 @@ export default async function ProfilePage() {
         </h1>
         <ThemeToggleButton />
       </div>
-      <ProfileHeader />
+      <ProfileHeader bio={session?.bio ?? null} />
+      <ListRow title={t.profile.editProfile} hint={t.profile.editProfileHint} href="/profile/edit" />
+      {session && <ListRow title={t.profile.viewProfile} hint={t.profile.viewProfileHint} href={`/u/${session.userId}`} />}
+      {session && <ShareProfileRow userId={session.userId} name={session.name} />}
       <ListRow title={t.profile.myRides} hint={t.profile.myRidesHint} href="/rides" />
       <ListRow title={t.profile.savedRoutes} hint={t.profile.savedRoutesHint} badge={t.profile.soon} />
-      <ListRow title={t.profile.garage} hint={t.profile.garageHint} badge={t.profile.soon} />
-      {session && <ShareProfileRow userId={session.userId} name={session.name} />}
       <ListRow title={t.profile.settings} href="/settings" />
     </div>
   );

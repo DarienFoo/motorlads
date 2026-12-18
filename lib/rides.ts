@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { GarageVehicle } from "@/lib/vehicles";
 
 export type Vehicle = "bike" | "car" | "both";
 export type Visibility = "public" | "private";
@@ -27,6 +28,8 @@ export type RideDetail = Ride & {
   notes: string | null;
   cancelled: boolean;
   organiserName: string;
+  organiserId: string | null;
+  organiserAvatar: string | null;
   placeName: string | null;
   placeAddress: string | null;
   spot: { lat: number; lng: number } | null;
@@ -58,6 +61,8 @@ function toDetail(r: Row): RideDetail {
     notes: (r.notes as string | null) ?? null,
     cancelled: r.status === "cancelled",
     organiserName: String(r.organiser_name ?? ""),
+    organiserId: (r.organiser_id as string | null) ?? null,
+    organiserAvatar: (r.organiser_avatar as string | null) ?? null,
     placeName: (r.place_name as string | null) ?? null,
     placeAddress: (r.place_address as string | null) ?? null,
     spot: r.spot_lat == null || r.spot_lng == null ? null : { lat: Number(r.spot_lat), lng: Number(r.spot_lng) },
@@ -86,7 +91,13 @@ export async function fetchRide(
 }
 
 // Who is going. Only the organiser and riders who joined get the list; for anyone else it is empty.
-export type Attendee = { name: string; kind: "organiser" | "rider" | "guest"; isMe: boolean };
+export type Attendee = {
+  name: string;
+  kind: "organiser" | "rider" | "guest";
+  isMe: boolean;
+  userId: string | null; // null for guests
+  avatarPath: string | null;
+};
 
 export async function fetchAttendees(supabase: SupabaseClient, id: string): Promise<Attendee[]> {
   const { data, error } = await supabase.rpc("ride_attendees", { p_id: id });
@@ -95,6 +106,8 @@ export async function fetchAttendees(supabase: SupabaseClient, id: string): Prom
     name: String(r.name),
     kind: r.kind === "organiser" ? "organiser" : r.kind === "guest" ? "guest" : "rider",
     isMe: Boolean(r.is_me),
+    userId: (r.user_id as string | null) ?? null,
+    avatarPath: (r.avatar_path as string | null) ?? null,
   }));
 }
 
@@ -124,15 +137,52 @@ export async function fetchPublicRide(supabase: SupabaseClient, id: string): Pro
   };
 }
 
-export async function fetchPublicProfile(
-  supabase: SupabaseClient,
-  id: string,
-): Promise<{ name: string; vehicle: Vehicle | null } | null> {
+// What anyone with a profile link may see. All of it is chosen by the rider; never a location.
+export type PublicProfile = {
+  name: string;
+  vehicle: Vehicle | null;
+  bio: string | null;
+  memberSince: string; // UTC timestamp
+  avatarPath: string | null;
+  garage: GarageVehicle[];
+};
+
+export async function fetchPublicProfile(supabase: SupabaseClient, id: string): Promise<PublicProfile | null> {
   if (!UUID.test(id)) return null;
   const { data, error } = await supabase.rpc("public_profile", { p_id: id });
   const r = ((data ?? []) as Row[])[0];
   if (error || !r) return null;
-  return { name: String(r.display_name ?? ""), vehicle: (r.vehicle_type as Vehicle | null) ?? null };
+  const garage = Array.isArray(r.garage) ? (r.garage as Row[]) : [];
+  return {
+    name: String(r.display_name ?? ""),
+    vehicle: (r.vehicle_type as Vehicle | null) ?? null,
+    bio: (r.bio as string | null) ?? null,
+    memberSince: new Date(String(r.member_since)).toISOString(),
+    avatarPath: (r.avatar_path as string | null) ?? null,
+    garage: garage.map((g) => ({
+      kind: g.kind === "car" ? "car" : "bike",
+      brand: String(g.brand ?? ""),
+      model: String(g.model ?? ""),
+    })),
+  };
+}
+
+// A rider's upcoming public rides (signed-in riders only; empty for guests).
+export type ProfileRide = Pick<Ride, "id" | "title" | "vehicle" | "startsAtUtc" | "timeZone" | "area" | "going">;
+
+export async function fetchProfileRides(supabase: SupabaseClient, id: string): Promise<ProfileRide[]> {
+  if (!UUID.test(id)) return [];
+  const { data, error } = await supabase.rpc("profile_rides", { p_id: id });
+  if (error) return [];
+  return ((data ?? []) as Row[]).map((r) => ({
+    id: String(r.id),
+    title: String(r.title),
+    vehicle: r.vehicle_type as Vehicle,
+    startsAtUtc: new Date(String(r.starts_at)).toISOString(),
+    timeZone: String(r.time_zone),
+    area: (r.area_label as string | null) ?? null,
+    going: Number(r.going),
+  }));
 }
 
 // "Sat 20 Dec" in the ride's own time zone (used in link previews).

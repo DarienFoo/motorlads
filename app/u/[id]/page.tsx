@@ -3,7 +3,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { PublicProfileScreen } from "@/components/PublicProfileScreen";
 import { Wordmark } from "@/components/Wordmark";
-import { fetchPublicProfile } from "@/lib/rides";
+import { fetchProfileRides, fetchPublicProfile } from "@/lib/rides";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
 
@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const p = await getProfile((await params).id);
   if (!p || !p.name) return { title: t.appName };
   const title = t.publicProfile.title(p.name);
-  const description = t.publicProfile.body(p.name);
+  const description = p.bio ? p.bio.slice(0, 160) : t.publicProfile.body(p.name);
   return {
     title,
     description,
@@ -38,6 +38,9 @@ export default async function SharedProfilePage({ params }: { params: Promise<{ 
       </main>
     );
   }
-  const { data } = await (await createClient()).auth.getClaims();
-  return <PublicProfileScreen name={profile.name} vehicle={profile.vehicle} signedIn={Boolean(data?.claims?.sub)} />;
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const me = data?.claims?.sub ?? null;
+  const rides = me ? await fetchProfileRides(supabase, id) : [];
+  return <PublicProfileScreen profile={profile} signedIn={Boolean(me)} isMe={me === id} rides={rides} />;
 }
