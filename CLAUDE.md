@@ -104,10 +104,13 @@ We store where rides meet, never where people are.
   appears only on the ride page after RSVP. The user's own position is shown on the
   map from the one-time read for that search and is never stored. Until rides exist
   (build step 3), Home uses mock rides.
-- Map stack (approved 17 Dec): MapLibre GL JS with free OpenFreeMap tiles; MapTiler is
-  the fallback if OpenFreeMap proves unreliable. No Google Maps embed (cost). Show the
-  required tile attribution. Session 1 only draws a static map picture with mock rides,
-  so MapLibre is added in the session that builds real rides (build step 3), not before.
+- Map stack (changed 18 Dec): Google Maps JavaScript API for every map and Google Places API (New)
+  autocomplete for the meet-point search (small cafés matter). Maps and Places cost money, so the Google
+  Cloud project has hard daily quota caps and budget alerts (see README). The browser key is restricted to our
+  domains. Google's terms: Places content may only be used with a Google map; coordinates that come from
+  Places may be cached for at most 30 days (place_id can be kept). So rides are scheduled at most 14 days
+  ahead and deleted 7 days after they start (purge_old_rides), and the Google place_id is stored.
+  The earlier MapLibre/OpenFreeMap plan is dropped. Never mix Google Places data with a non-Google map.
 - Navigation: after RSVP only, build deep links that open the rider's own Google Maps or
   Waze (Apple Maps too) at the exact spot. Never build or expose those links before RSVP,
   and never put the exact point in Home, list or share-preview data.
@@ -147,7 +150,11 @@ featured/sponsored placements, affiliates, news/media.
   Home with static map of mock rides and Ride Now placeholder (no location request); bottom nav; Rides placeholder;
   Profile with Orange/Dark switch, sign out and delete account; PWA manifest, placeholder icons, service worker.
   Orange is the default look, dark is the alternative. Welcome and location-primer screens are not built yet.
-- Session 1b (PR open): "What do you ride?" welcome (saves profiles.vehicle_type; shown while it is null) and location primer
+- Session 1b (merged): "What do you ride?" welcome (saves profiles.vehicle_type; shown while it is null) and location primer
   (only triggers the browser prompt, position discarded); avatar opens Profile; splash plays once per visit (sessionStorage),
   signed in or out; tab switching sped up (getClaims in proxy, name/vehicle read once in the app layout, loading skeleton).
-- Next: build step 2 (profiles + daily activity), then step 3 (rides, and MapLibre replaces the static map).
+- Rides (PR open): migration 0003 (rides, ride_spots, rsvps; exact spot only for organiser and joined riders;
+  functions create_ride/list_rides/ride_detail/join_ride/leave_ride/cancel_ride), Create ride (Google Places
+  search + move-the-map pin), ride details, real rides on Home (interactive Google map) and the Rides tab,
+  join/leave/cancel. Ride Now opens a sheet of rides starting soon, or New ride set for 30 minutes from now.
+- Next: share link /r/[id] + guest RSVP, activity_days, report/block, events.

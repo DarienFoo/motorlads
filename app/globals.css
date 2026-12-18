@@ -119,3 +119,73 @@ body {
     display: none;
   }
 }
+
+/* Real map (Google Maps) */
+.ride-map {
+  background: var(--map-land);
+}
+
+/* A ride on the map: dashed approximate area + time bubble */
+.ride-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+.ride-pin-area {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 75%, transparent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.ride-pin[data-selected="true"] .ride-pin-area {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+.ride-pin-dot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 800 11px/1 var(--font-inter), sans-serif;
+}
+.ride-pin[data-selected="true"] .ride-pin-dot {
+  min-width: 42px;
+  height: 42px;
+  border: 3px solid var(--surface);
+}
+.me-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: var(--map-user);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 10px color-mix(in srgb, var(--map-user) 22%, transparent);
+}
+
+/* The exact meeting spot (only shown to the organiser and riders who joined) */
+.spot-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 18%, transparent);
+}

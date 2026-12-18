@@ -1,6 +1,8 @@
 import { RidesScreen } from "@/components/RidesScreen";
-import { mockRides } from "@/lib/mock-rides";
+import { fetchRides } from "@/lib/rides";
+import { createClient } from "@/lib/supabase/server";
 
-export default function RidesPage() {
-  return <RidesScreen rides={mockRides()} />;
+export default async function RidesPage() {
+  const { rides, error } = await fetchRides(await createClient());
+  return <RidesScreen rides={rides} loadError={error} />;
 }

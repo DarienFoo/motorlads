@@ -1,6 +1,8 @@
 import { HomeScreen } from "@/components/HomeScreen";
-import { mockRides } from "@/lib/mock-rides";
+import { fetchRides } from "@/lib/rides";
+import { createClient } from "@/lib/supabase/server";
 
-export default function HomePage() {
-  return <HomeScreen rides={mockRides()} />;
+export default async function HomePage() {
+  const { rides, error } = await fetchRides(await createClient());
+  return <HomeScreen initialRides={rides} loadError={error} />;
 }

@@ -15,7 +15,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run build`.
 ## One-time setup
 
 **Supabase** (project dashboard)
-1. SQL Editor: run `supabase/migrations/0001_profiles.sql`, then `supabase/migrations/0002_profiles_grants.sql`.
+1. SQL Editor: run `supabase/migrations/0001_profiles.sql`, then `0002_profiles_grants.sql`, then `0003_rides.sql` (all in `supabase/migrations/`).
 2. Authentication > Providers > Google: enable it and paste the Google client ID and secret.
 3. Authentication > URL Configuration: set the Site URL to your Vercel production URL and add these Redirect URLs:
    - `http://localhost:3000/auth/callback`
@@ -25,15 +25,25 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run build`.
 
 **Google Cloud console** > APIs & Services > Credentials: create an OAuth client (Web application) and add this authorised redirect URI: `https://<your-supabase-ref>.supabase.co/auth/v1/callback`.
 
+**Google Maps and Places** (Google Cloud console; costs money if unchecked, so set the caps first)
+1. Create a project, link a billing account, then APIs & Services > Library: enable **Maps JavaScript API** and **Places API (New)**.
+2. Credentials > Create credentials > API key. Restrict it: Application restrictions = Websites, referrers `motorlads.vercel.app/*`, `*-motorlads.vercel.app/*` (previews) and `localhost:3000/*`; API restrictions = only those two APIs.
+3. Quotas (APIs & Services > the API > Quotas): set a hard per-day limit on each, inside the free monthly allowance: map loads about 300/day, Places autocomplete requests about 300/day, Place Details about 300/day. These caps stop charges; budget alerts only email.
+4. Billing > Budgets & alerts: create a budget with alerts starting at $1.
+5. Add `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in Vercel (Production and Preview) and redeploy.
+Google's terms: Places results may only be shown on a Google map, and Places coordinates may be cached at most 30 days, which is why rides are scheduled at most 14 days ahead and deleted 7 days after they start.
+
 **Vercel**
 1. Add New > Project, import this repo, branch `main`. Framework preset: Next.js (auto-detected).
 2. Settings > Environment Variables (Production and Preview):
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the anon key works too)
    - `SUPABASE_SERVICE_ROLE_KEY` (server only, never add a `NEXT_PUBLIC_` prefix)
+   - `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (browser key, restricted as above)
 3. Deploy. Open the URL on your phone, sign in, then use the browser menu > Add to Home Screen.
 
 ## Test checklist
+- Rides (after running 0003 and setting the Google key): Home map is real and draggable; Ride Now (bottom) lists rides starting within 2 hours, or "Start my own ride". New ride (Rides tab > New, or Ride Now): name, when, search a café (or drop a pin), Create. The ride page shows the exact spot to you as organiser. A second account sees only the approximate area until "I'm in", then Google Maps / Waze / Apple Maps buttons appear; "Can't make it" hides them again. Organiser can cancel.
 - Open the app in a fresh tab (or relaunch the installed app): logo splash for about 1 second, then it slides up. Signed out you land on sign-in with "Roll out together."; signed in you land on Home. A refresh in the same tab doesn't replay it.
 - Continue with Google. The first time, "What do you ride?" (Bikes, Cars, Both) appears, then the location primer. Allow location or Not now both lead to Home.
 - Home shows your first name, a map of sample rides and the Ride Now button at the bottom. The round initial at the top right opens Profile.
