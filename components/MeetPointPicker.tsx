@@ -42,6 +42,7 @@ export function MeetPointPicker({
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string | null>(null);
   const [manual, setManual] = useState(false);
   const [manualName, setManualName] = useState("");
   const [bias, setBias] = useState<LatLng>(DEFAULT_CENTER);
@@ -121,6 +122,7 @@ export function MeetPointPicker({
     let cancelled = false;
     const timer = setTimeout(async () => {
       setSearching(true);
+      setSearchError(null);
       try {
         await loadGoogleMaps();
         const lib = (await google.maps.importLibrary("places")) as google.maps.PlacesLibrary;
@@ -143,8 +145,13 @@ export function MeetPointPicker({
               prediction: p,
             })),
         );
-      } catch {
-        if (!cancelled) setSuggestions([]);
+      } catch (e) {
+        // Don't hide this: "no matches" would look like the place doesn't exist.
+        console.error("Places search failed", e);
+        if (!cancelled) {
+          setSuggestions([]);
+          setSearchError(e instanceof Error ? e.message.slice(0, 120) : "unknown");
+        }
       } finally {
         if (!cancelled) setSearching(false);
       }
@@ -239,7 +246,12 @@ export function MeetPointPicker({
               {s.secondary && <span className="text-[13px] text-surface-muted">{s.secondary}</span>}
             </button>
           ))}
-          {searchable && !searching && shown.length === 0 && (
+          {searchable && !searching && searchError && (
+            <p role="alert" className="border-t border-surface-fg/10 pt-2.5 text-[13px] font-semibold text-danger">
+              {t.createRide.searchFailed} <span className="font-normal opacity-70">({searchError})</span>
+            </p>
+          )}
+          {searchable && !searching && !searchError && shown.length === 0 && (
             <p className="border-t border-surface-fg/10 pt-2.5 text-[13px] text-surface-muted">{t.createRide.noResults}</p>
           )}
           <button

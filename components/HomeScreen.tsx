@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { RideCard } from "@/components/RideCard";
 import { RideMap } from "@/components/RideMap";
 import { RideNowButton } from "@/components/RideNowButton";
+import { SheetHandle } from "@/components/SheetHandle";
 import { Wordmark } from "@/components/Wordmark";
 import { createClient } from "@/lib/supabase/client";
 import { readPositionIfAllowed, type LatLng } from "@/lib/map";
@@ -14,17 +15,32 @@ import { fetchRides, startsSoon, type Ride } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 type Filter = "all" | "bike" | "car";
-const nextFilter: Record<Filter, Filter> = { all: "bike", bike: "car", car: "all" };
-const filterLabel: Record<Filter, string> = { all: t.home.chipVehicles, bike: t.ride.bikes, car: t.ride.cars };
+const nextFilter: Record<Filter, Filter> = {
+  all: "bike",
+  bike: "car",
+  car: "all",
+};
+const filterLabel: Record<Filter, string> = {
+  all: t.home.chipVehicles,
+  bike: t.ride.bikes,
+  car: t.ride.cars,
+};
 
 // Home: a map of rides starting in the next 2 hours, with the nearest one in the sheet below.
 // Each ride is drawn as an approximate area, never the exact spot.
-export function HomeScreen({ initialRides, loadError }: { initialRides: Ride[]; loadError: string | null }) {
+export function HomeScreen({
+  initialRides,
+  loadError,
+}: {
+  initialRides: Ride[];
+  loadError: string | null;
+}) {
   const [rides, setRides] = useState(initialRides);
   const [me, setMe] = useState<LatLng | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [showList, setShowList] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(true);
 
   // If location is already allowed, read the position once for this visit and ask for rides with
   // distances. The position is used for this one query and the dot on the map, never stored.
@@ -42,7 +58,11 @@ export function HomeScreen({ initialRides, loadError }: { initialRides: Ride[]; 
   }, []);
 
   const now = new Date();
-  const soon = rides.filter((r) => startsSoon(r, now) && (filter === "all" || r.vehicle === filter || r.vehicle === "both"));
+  const soon = rides.filter(
+    (r) =>
+      startsSoon(r, now) &&
+      (filter === "all" || r.vehicle === filter || r.vehicle === "both"),
+  );
   const selected = soon.find((r) => r.id === picked) ?? soon[0];
 
   return (
@@ -86,45 +106,62 @@ export function HomeScreen({ initialRides, loadError }: { initialRides: Ride[]; 
       </div>
 
       <section className="relative z-10 rounded-t-3xl bg-bg px-5 pb-3.5 shadow-[0_-8px_24px_rgba(0,0,0,0.3)]">
-        <div className="mx-auto mb-3 mt-2.5 h-1 w-10 rounded-full bg-line" />
-        {loadError ? (
-          <p role="alert" className="pb-2 text-sm font-semibold text-danger">
-            {t.home.loadFailed} <span className="font-normal opacity-70">({loadError})</span>
-          </p>
-        ) : soon.length > 0 ? (
-          <>
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <HomeGreeting count={soon.length} />
-              <button
-                type="button"
-                onClick={() => setShowList((v) => !v)}
-                className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-[3px]"
+        <SheetHandle open={sheetOpen} onChange={setSheetOpen} />
+        {/* Collapsing hides the ride info and leaves the handle and Ride Now, so the map gets the room */}
+        <div
+          inert={!sheetOpen}
+          className={`grid transition-[grid-template-rows,opacity] duration-200 ${sheetOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            {loadError ? (
+              <p
+                role="alert"
+                className="pb-2 text-sm font-semibold text-danger"
               >
-                {showList ? t.home.seeMap : t.home.seeList}
-              </button>
-            </div>
-            {showList ? (
-              <div className="flex max-h-[30vh] flex-col gap-2.5 overflow-y-auto">
-                {soon.map((r) => (
-                  <RideCard key={r.id} ride={r} />
-                ))}
-              </div>
+                {t.home.loadFailed}{" "}
+                <span className="font-normal opacity-70">({loadError})</span>
+              </p>
+            ) : soon.length > 0 ? (
+              <>
+                <div className="mb-3 flex items-baseline justify-between gap-3">
+                  <HomeGreeting count={soon.length} />
+                  <button
+                    type="button"
+                    onClick={() => setShowList((v) => !v)}
+                    className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-[3px]"
+                  >
+                    {showList ? t.home.seeMap : t.home.seeList}
+                  </button>
+                </div>
+                {showList ? (
+                  <div className="flex max-h-[30vh] flex-col gap-2.5 overflow-y-auto">
+                    {soon.map((r) => (
+                      <RideCard key={r.id} ride={r} />
+                    ))}
+                  </div>
+                ) : (
+                  <RideCard ride={selected} highlight />
+                )}
+              </>
             ) : (
-              <RideCard ride={selected} highlight />
+              <div className="flex flex-col items-start gap-2 pb-1.5">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-surface-fg">
+                  <Icon name="flag" size={26} />
+                </span>
+                <h2
+                  className="font-display text-2xl font-extrabold"
+                  style={{ fontStretch: "112%" }}
+                >
+                  {t.home.quiet}
+                </h2>
+                <p className="text-sm leading-[21px] text-muted">
+                  {t.home.quietBody}
+                </p>
+              </div>
             )}
-          </>
-        ) : (
-          <div className="flex flex-col items-start gap-2 pb-1.5">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-surface text-surface-fg">
-              <Icon name="flag" size={26} />
-            </span>
-            <h2 className="font-display text-2xl font-extrabold" style={{ fontStretch: "112%" }}>
-              {t.home.quiet}
-            </h2>
-            <p className="text-sm leading-[21px] text-muted">{t.home.quietBody}</p>
           </div>
-        )}
-        <div className="pt-3.5">
+        </div>
+        <div className={sheetOpen ? "pt-3.5" : "pt-1"}>
           <RideNowButton soon={soon} />
         </div>
       </section>
