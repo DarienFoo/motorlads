@@ -131,7 +131,11 @@ export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehic
     if (error || !id) {
       console.error(edit ? "update_ride failed" : "create_ride failed", error);
       setBusy(false);
-      setProblem(`${edit ? t.createRide.saveFailed : t.createRide.failed} (${error?.code || error?.message || "unknown"})`);
+      setProblem(
+        error?.code === "54000"
+          ? t.createRide.tooMany
+          : `${edit ? t.createRide.saveFailed : t.createRide.failed} (${error?.code || error?.message || "unknown"})`,
+      );
       return;
     }
     router.replace(`/rides/${id}`);
