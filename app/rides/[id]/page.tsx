@@ -6,8 +6,15 @@ import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
 
-export default async function RidePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function RidePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ join?: string }>;
+}) {
   const { id } = await params;
+  const { join } = await searchParams;
   const session = await getSession();
   if (!session) redirect("/sign-in");
 
@@ -22,5 +29,5 @@ export default async function RidePage({ params }: { params: Promise<{ id: strin
       </main>
     );
   }
-  return <RideDetailScreen ride={ride} />;
+  return <RideDetailScreen ride={ride} autoJoin={join === "1"} />;
 }

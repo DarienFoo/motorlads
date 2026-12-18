@@ -15,7 +15,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run build`.
 ## One-time setup
 
 **Supabase** (project dashboard)
-1. SQL Editor: run `supabase/migrations/0001_profiles.sql`, then `0002_profiles_grants.sql`, then `0003_rides.sql`, then `0004_update_ride.sql`, then `0005_ride_limit.sql` (all in `supabase/migrations/`).
+1. SQL Editor: run `supabase/migrations/0001_profiles.sql`, then `0002_profiles_grants.sql`, then `0003_rides.sql`, then `0004_update_ride.sql`, then `0005_ride_limit.sql`, then `0006_sharing.sql` (all in `supabase/migrations/`).
 2. Authentication > Providers > Google: enable it and paste the Google client ID and secret.
 3. Authentication > URL Configuration: set the Site URL to your Vercel production URL and add these Redirect URLs:
    - `http://localhost:3000/auth/callback`
@@ -44,6 +44,8 @@ Google's terms: Places results may only be shown on a Google map, and Places coo
 
 ## Test checklist
 - Edit ride (after running 0004): open a ride you organise, tap Edit ride, change the name, time or spot, Save changes. Another rider can't see Edit ride, and opening its /edit address sends them back to the ride.
+- Share links (after running 0006): open any ride, tap Share (top right) to copy or send the link. Open that link signed out (private window): you see the ride name, time and area, but not the exact spot or notes. Tap Join this ride: the big button signs in with Google and joins you; "Continue as guest" asks for a name and adds you to the list. Opened while signed in, the link takes you to the normal ride page.
+- Profile link: Profile, Share my profile copies a link to a small public page with your first name and vehicle type only.
 - Rides (after running 0003 and setting the Google key): Home map is real and draggable; Ride Now (bottom) lists rides starting within 2 hours, or "Start my own ride". New ride (Rides tab > New, or Ride Now): name, when, search a café (or drop a pin), Create. The ride page shows the exact spot to you as organiser. A second account sees only the approximate area until "I'm in", then Google Maps / Waze / Apple Maps buttons appear; "Can't make it" hides them again. Organiser can cancel.
 - Open the app in a fresh tab (or relaunch the installed app): logo splash for about 1 second, then it slides up. Signed out you land on sign-in with "Roll out together."; signed in you land on Home. A refresh in the same tab doesn't replay it.
 - Continue with Google. The first time, "What do you ride?" (Bikes, Cars, Both) appears, then the location primer. Allow location or Not now both lead to Home.

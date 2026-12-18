@@ -46,6 +46,12 @@ const paths = {
     </>
   ),
   flag: <path d="M5 21V4M5 5h13l-2 4 2 4H5" />,
+  share: (
+    <>
+      <path d="M12 15V3M8 7l4-4 4 4" />
+      <path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+    </>
+  ),
   sun: (
     <>
       <circle cx="12" cy="12" r="4" />
