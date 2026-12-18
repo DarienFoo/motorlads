@@ -10,6 +10,25 @@ export const en = {
     failed: "Sign-in didn't work. Please try again.",
     notConfigured: "Sign-in isn't set up yet. Add the Supabase keys to .env.local.",
   },
+  welcome: {
+    title: "What do you ride?",
+    body: "We'll show rides that fit. You can change this later.",
+    bikes: "Bikes",
+    bikesHint: "Motorcycles, scooters, bicycles",
+    cars: "Cars",
+    carsHint: "Cars, trucks, anything on four wheels",
+    both: "Both",
+    bothHint: "Show me every kind of ride",
+    saving: "Saving...",
+    failed: "We couldn't save that. Please try again.",
+  },
+  locationPrimer: {
+    title: "Find rides near you",
+    body: "Allow location so we can show rides close to you. We use it once when you search and never save it.",
+    privacy: "Others only see an approximate area for each ride, never where you are.",
+    allow: "Allow location",
+    notNow: "Not now",
+  },
   nav: { home: "Home", rides: "Rides", profile: "Profile" },
   home: {
     greeting: (name: string, count: number) =>
@@ -24,6 +43,7 @@ export const en = {
     rideNowSoon: "Ride now is coming in a later update.",
     mapLabel: "Map of nearby rides with approximate areas",
     mockNote: "Sample rides",
+    profileLink: "Open your profile",
   },
   ride: {
     bikes: "Bikes",

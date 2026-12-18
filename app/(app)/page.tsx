@@ -2,19 +2,12 @@ import { MapPicture } from "@/components/MapPicture";
 import { RideCard } from "@/components/RideCard";
 import { RideNowButton } from "@/components/RideNowButton";
 import { Wordmark } from "@/components/Wordmark";
-import { currentFirstName } from "@/lib/user";
+import { AvatarLink } from "@/components/AvatarLink";
+import { HomeGreeting } from "@/components/HomeGreeting";
 import { mockRides } from "@/lib/mock-rides";
-import { createClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
-
-export default async function HomePage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const name = user ? await currentFirstName(user) : null;
+export default function HomePage() {
   const rides = mockRides();
   const nearest = rides[0];
 
@@ -29,12 +22,7 @@ export default async function HomePage() {
       />
       <header className="absolute inset-x-5 top-6 flex items-center justify-between">
         <Wordmark size="sm" />
-        <div
-          aria-hidden
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-base font-bold text-surface-fg"
-        >
-          {(name ?? "R").charAt(0).toUpperCase()}
-        </div>
+        <AvatarLink />
       </header>
       <div className="absolute left-5 top-[84px] flex gap-2">
         <span className="h-9 rounded-full bg-accent px-3.5 text-[13px] font-bold leading-9 text-on-accent">
@@ -53,9 +41,7 @@ export default async function HomePage() {
         <div className="mx-auto mb-3 mt-2.5 h-1 w-10 rounded-full bg-line" />
         <div className="flex flex-col gap-3 px-5">
           <div className="flex items-baseline justify-between gap-3">
-            <h1 className="text-[17px] font-bold">
-              {name ? t.home.greeting(name, rides.length) : t.home.greetingNoName(rides.length)}
-            </h1>
+            <HomeGreeting count={rides.length} />
             <span className="text-sm font-semibold text-muted">{t.home.mockNote}</span>
           </div>
           <RideCard ride={nearest} highlight />

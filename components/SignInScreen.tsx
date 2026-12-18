@@ -6,12 +6,11 @@ import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/i18n";
 
 type Props = {
-  showSplash: boolean;
   configured: boolean;
   authFailed: boolean;
 };
 
-export function SignInScreen({ showSplash, configured, authFailed }: Props) {
+export function SignInScreen({ configured, authFailed }: Props) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(authFailed);
 
@@ -65,15 +64,6 @@ export function SignInScreen({ showSplash, configured, authFailed }: Props) {
         </button>
         <p className="text-center text-xs text-muted">{t.signIn.free}</p>
       </div>
-
-      {showSplash && (
-        <div
-          className="splash-layer fixed inset-0 z-50 flex items-center justify-center bg-bg"
-          aria-hidden
-        >
-          <Wordmark size="lg" />
-        </div>
-      )}
     </main>
   );
 }

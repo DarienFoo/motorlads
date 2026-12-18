@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Chakra_Petch, Inter } from "next/font/google";
+import { Splash } from "@/components/Splash";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { t } from "@/lib/i18n";
 import "./globals.css";
@@ -35,8 +36,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// Runs before first paint so the saved look (orange or dark) never flashes.
-const themeScript = `try{var m=localStorage.getItem("ml-theme");if(m==="dark"){document.documentElement.dataset.theme="dark";var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content","#121417")}}catch(e){}`;
+// Runs before first paint so the saved look (orange or dark) never flashes. It also limits the
+// splash to once per visit: the flag lives in sessionStorage, so it resets when the app is
+// closed and reopened (or a new tab is opened), but not on a refresh or after Google sign-in.
+const themeScript = `try{if(sessionStorage.getItem("ml-splash-seen")){document.documentElement.dataset.noSplash="1"}else{sessionStorage.setItem("ml-splash-seen","1")}}catch(e){}try{var m=localStorage.getItem("ml-theme");if(m==="dark"){document.documentElement.dataset.theme="dark";var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute("content","#121417")}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -49,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="font-sans antialiased">
+        <Splash />
         {children}
         <ServiceWorker />
       </body>

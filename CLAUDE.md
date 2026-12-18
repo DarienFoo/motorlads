@@ -146,4 +146,7 @@ featured/sponsored placements, affiliates, news/media.
   Home with static map of mock rides and Ride Now placeholder (no location request); bottom nav; Rides placeholder;
   Profile with Orange/Dark switch, sign out and delete account; PWA manifest, placeholder icons, service worker.
   Orange is the default look, dark is the alternative. Welcome and location-primer screens are not built yet.
+- Session 1b (PR open): "What do you ride?" welcome (saves profiles.vehicle_type; shown while it is null) and location primer
+  (only triggers the browser prompt, position discarded); avatar opens Profile; splash plays once per visit (sessionStorage),
+  signed in or out; tab switching sped up (getClaims in proxy, name/vehicle read once in the app layout, loading skeleton).
 - Next: build step 2 (profiles + daily activity), then step 3 (rides, and MapLibre replaces the static map).

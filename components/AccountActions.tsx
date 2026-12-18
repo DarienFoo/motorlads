@@ -13,7 +13,7 @@ export function AccountActions() {
 
   async function leave() {
     await createClient().auth.signOut();
-    router.replace("/sign-in?s=0");
+    router.replace("/sign-in");
     router.refresh();
   }
 

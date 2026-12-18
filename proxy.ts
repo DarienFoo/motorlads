@@ -36,13 +36,13 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  // getUser() checks the session with Supabase, so a forged cookie doesn't pass.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims() checks the token's signature against Supabase's public keys (cached), so a
+  // forged cookie doesn't pass and a tap doesn't wait on a round trip to Supabase.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ?? null;
 
   if (!user && !isPublic(pathname)) {
-    return NextResponse.redirect(new URL("/sign-in?s=0", request.url));
+    return NextResponse.redirect(new URL("/sign-in", request.url));
   }
   if (user && pathname === "/sign-in") {
     return NextResponse.redirect(new URL("/", request.url));
