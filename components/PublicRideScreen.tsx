@@ -68,7 +68,12 @@ export function PublicRideScreen({ ride }: { ride: PublicRide }) {
         />
         {ride.area && <Row icon="pin" title={t.rideDetail.areaLabel(ride.area)} hint={t.publicRide.exactAfter} />}
         <Row icon="user" title={t.publicRide.organisedBy(ride.organiserName)} hint={vehicleLabel[ride.vehicle]} />
-        <p className="mt-[18px] text-sm text-muted">{t.rideDetail.going(going)}</p>
+        <div className="mt-[18px] flex items-center gap-2 text-sm text-muted">
+          <Icon name="group" size={18} />
+          <span>
+            {t.rideDetail.going(going)} · <b className="font-semibold text-fg">{t.publicRide.joinToSee}</b>
+          </span>
+        </div>
 
         {guest && (
           <div className="mt-5 rounded-[18px] bg-surface p-4 text-surface-fg">

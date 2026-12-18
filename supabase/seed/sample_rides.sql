@@ -63,3 +63,17 @@ begin
     insert into public.rsvps (ride_id, user_id) values (rid, uid);
   end loop;
 end $$;
+
+-- Needs migration 0007. Makes 6 of the 11 sample rides private so Home and the map are less crowded:
+-- you still see them (they are yours) under Rides > Mine, but nobody else's Home or Ride now lists them.
+-- To change your already-loaded sample rides without reloading, run just this statement.
+update public.rides set visibility = 'private'
+where notes like 'SAMPLE RIDE%'
+  and title in (
+    'Sample: Bukit Tinggi breakfast run',
+    'Sample: KLCC night photo meet',
+    'Sample: Fraser''s Hill twisties',
+    'Sample: Kuala Selangor sunset ride',
+    'Sample: Janda Baik cafe convoy',
+    'Sample: Bukit Jalil morning loop'
+  );

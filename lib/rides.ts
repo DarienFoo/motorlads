@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type Vehicle = "bike" | "car" | "both";
+export type Visibility = "public" | "private";
 
 // A ride as shown in lists and on the map. The position is the APPROXIMATE one (a ~1 km grid);
 // the exact meet point only comes back from ride_detail for the organiser and riders who joined.
@@ -18,6 +19,8 @@ export type Ride = {
   going: number;
   joined: boolean;
   mine: boolean;
+  // Private rides are hidden from Home, the map and Ride Now; people reach them by share link.
+  visibility: Visibility;
 };
 
 export type RideDetail = Ride & {
@@ -45,6 +48,7 @@ function toRide(r: Row): Ride {
     going: Number(r.going),
     joined: Boolean(r.joined),
     mine: Boolean(r.mine),
+    visibility: r.visibility === "private" ? "private" : "public",
   };
 }
 
@@ -79,6 +83,19 @@ export async function fetchRide(
   if (error) return { ride: null, error: error.code || error.message };
   const row = ((data ?? []) as Row[])[0];
   return { ride: row ? toDetail(row) : null, error: null };
+}
+
+// Who is going. Only the organiser and riders who joined get the list; for anyone else it is empty.
+export type Attendee = { name: string; kind: "organiser" | "rider" | "guest"; isMe: boolean };
+
+export async function fetchAttendees(supabase: SupabaseClient, id: string): Promise<Attendee[]> {
+  const { data, error } = await supabase.rpc("ride_attendees", { p_id: id });
+  if (error) return [];
+  return ((data ?? []) as Row[]).map((r) => ({
+    name: String(r.name),
+    kind: r.kind === "organiser" ? "organiser" : r.kind === "guest" ? "guest" : "rider",
+    isMe: Boolean(r.is_me),
+  }));
 }
 
 // What a guest (no account) may see of a ride. No exact spot, no notes.

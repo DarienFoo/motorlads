@@ -32,6 +32,15 @@ const filterLabel: Record<Filter, string> = {
   car: t.ride.cars,
 };
 
+// Open on the tightest view that still has something in it: today, else this week, else everything.
+// "All upcoming" felt cluttered as the first thing you see, and it stays one tap away.
+function defaultWindow(rides: Ride[]): TimeWindow {
+  const now = new Date();
+  if (rides.some((r) => inWindow(r, "today", now))) return "today";
+  if (rides.some((r) => inWindow(r, "week", now))) return "week";
+  return "all";
+}
+
 // Home: a map of upcoming rides (filter by time and vehicle), with the next one in the sheet below.
 // Each ride is drawn as an approximate area, never the exact spot.
 export function HomeScreen({
@@ -44,7 +53,7 @@ export function HomeScreen({
   const [rides, setRides] = useState(initialRides);
   const [me, setMe] = useState<LatLng | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
-  const [windowSel, setWindowSel] = useState<TimeWindow>("all");
+  const [windowSel, setWindowSel] = useState<TimeWindow>(() => defaultWindow(initialRides.filter((r) => r.visibility === "public")));
   const [showList, setShowList] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(true);
@@ -65,11 +74,13 @@ export function HomeScreen({
   }, []);
 
   const now = new Date();
+  // Private rides (yours, or ones you joined) live in the Rides tab, never on the map or in Ride Now.
+  const browse = rides.filter((r) => r.visibility === "public");
   const vehicleOk = (r: Ride) =>
     filter === "all" || r.vehicle === filter || r.vehicle === "both";
   // The map and list follow the time chip; Ride Now always offers the next 2 hours.
-  const shown = rides.filter((r) => inWindow(r, windowSel, now) && vehicleOk(r));
-  const soon = rides.filter((r) => startsSoon(r, now) && vehicleOk(r));
+  const shown = browse.filter((r) => inWindow(r, windowSel, now) && vehicleOk(r));
+  const soon = browse.filter((r) => startsSoon(r, now) && vehicleOk(r));
   const selected = shown.find((r) => r.id === picked) ?? shown[0];
 
   return (
@@ -177,7 +188,7 @@ export function HomeScreen({
                   className="font-display text-2xl font-extrabold"
                   style={{ fontStretch: "112%" }}
                 >
-                  {rides.length > 0 && windowSel !== "all" && windowSel !== "soon"
+                  {browse.length > 0 && windowSel !== "all" && windowSel !== "soon"
                     ? t.home.quietWindow
                     : t.home.quiet}
                 </h2>
