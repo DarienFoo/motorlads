@@ -15,7 +15,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run build`.
 ## One-time setup
 
 **Supabase** (project dashboard)
-1. SQL Editor: run `supabase/migrations/0001_profiles.sql`, then `0002_profiles_grants.sql`, then `0003_rides.sql`, then `0004_update_ride.sql` (all in `supabase/migrations/`).
+1. SQL Editor: run `supabase/migrations/0001_profiles.sql`, then `0002_profiles_grants.sql`, then `0003_rides.sql`, then `0004_update_ride.sql`, then `0005_ride_limit.sql` (all in `supabase/migrations/`).
 2. Authentication > Providers > Google: enable it and paste the Google client ID and secret.
 3. Authentication > URL Configuration: set the Site URL to your Vercel production URL and add these Redirect URLs:
    - `http://localhost:3000/auth/callback`
