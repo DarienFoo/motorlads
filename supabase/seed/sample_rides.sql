@@ -45,13 +45,15 @@ begin
   loop
     exact := extensions.st_setsrid(extensions.st_makepoint(s.lng, s.lat), 4326);
 
-    insert into public.rides (organiser_id, title, vehicle_type, starts_at, time_zone, area_label, notes, approx_point)
+    insert into public.rides (organiser_id, title, vehicle_type, starts_at, time_zone, area_label, notes, approx_point, created_at)
     values (
       uid, s.title, s.vehicle::public.vehicle_type,
       case when s.d is null then now() + interval '45 minutes'
            else ((today + s.d) + s.t::time) at time zone 'Asia/Kuala_Lumpur' end,
       'Asia/Kuala_Lumpur', s.area, 'SAMPLE RIDE - not a real ride. ' || s.note,
-      extensions.st_snaptogrid(exact, 0.01)::extensions.geography
+      extensions.st_snaptogrid(exact, 0.01)::extensions.geography,
+      -- Backdated so these don't count toward the 10-new-rides-a-day limit in create_ride.
+      now() - interval '2 days'
     )
     returning id into rid;
 

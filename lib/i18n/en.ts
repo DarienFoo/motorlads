@@ -114,6 +114,7 @@ export const en = {
     editTitle: "Edit ride",
     save: "Save changes",
     saving: "Saving...",
+    tooMany: "You've created a lot of rides today. Please try again tomorrow.",
     saveFailed: "We couldn't save your changes. Please try again.",
     name: "Name",
     namePlaceholder: "Sunset run",
