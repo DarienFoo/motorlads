@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { MeetPointPicker, type MeetPoint } from "@/components/MeetPointPicker";
 import { createClient } from "@/lib/supabase/client";
-import type { RideDetail, Vehicle } from "@/lib/rides";
+import type { RideDetail, Vehicle, Visibility } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 const quick = [
@@ -17,6 +17,11 @@ const quick = [
 ] as const;
 
 type When = (typeof quick)[number]["key"] | "custom";
+
+const visibilities: { value: Visibility; label: string; hint: string }[] = [
+  { value: "public", label: t.createRide.public, hint: t.createRide.publicHint },
+  { value: "private", label: t.createRide.private, hint: t.createRide.privateHint },
+];
 
 const vehicles: { value: Vehicle; label: string }[] = [
   { value: "bike", label: t.ride.bikes },
@@ -67,6 +72,7 @@ export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehic
       : null,
   );
   const [vehicle, setVehicle] = useState<Vehicle>(edit?.vehicle ?? defaultVehicle);
+  const [visibility, setVisibility] = useState<Visibility>(edit?.visibility ?? "public");
   const [notes, setNotes] = useState(edit?.notes ?? "");
   const [now, setNow] = useState(() => new Date());
   const [busy, setBusy] = useState(false);
@@ -123,6 +129,7 @@ export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehic
       p_area_label: point.area,
       p_notes: notes.trim() || null,
       p_place_id: point.placeId,
+      p_visibility: visibility,
     };
     const { data, error } = edit
       ? await createClient().rpc("update_ride", { p_id: edit.id, ...fields })
@@ -230,6 +237,27 @@ export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehic
             </button>
           ))}
         </div>
+
+        <div className="mb-2 mt-1.5 text-xs font-bold uppercase tracking-[0.06em] text-muted">{t.createRide.visibility}</div>
+        <div role="group" aria-label={t.createRide.visibility} className="flex gap-1 rounded-[14px] bg-surface p-1">
+          {visibilities.map((v) => (
+            <button
+              key={v.value}
+              type="button"
+              aria-pressed={visibility === v.value}
+              onClick={() => setVisibility(v.value)}
+              className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] text-sm font-bold ${
+                visibility === v.value ? "bg-accent text-on-accent" : "text-surface-muted"
+              }`}
+            >
+              {v.value === "private" && <Icon name="lock" size={15} />}
+              {v.label}
+            </button>
+          ))}
+        </div>
+        <p className="mb-3 ml-1 mt-2 text-[13px] leading-[19px] text-muted">
+          {visibilities.find((v) => v.value === visibility)?.hint}
+        </p>
 
         <Field icon="notes">
           <label htmlFor="ride-notes" className={labelClass}>

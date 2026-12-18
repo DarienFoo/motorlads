@@ -8,7 +8,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { PlaceMap } from "@/components/PlaceMap";
 import { createClient } from "@/lib/supabase/client";
 import { rideLink, shareLink } from "@/lib/share";
-import { dayLabel, formatRideTime, mapLinks, timeZoneCity, type RideDetail } from "@/lib/rides";
+import { dayLabel, formatRideTime, mapLinks, timeZoneCity, type Attendee, type RideDetail } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 const vehicleLabel = { bike: t.ride.bikes, car: t.ride.cars, both: t.ride.both } as const;
@@ -29,7 +29,15 @@ function InfoRow({ icon, title, hint }: { icon: IconName; title: string; hint?: 
 
 // One ride. Everyone sees the approximate area. The exact meeting spot, with buttons that open it
 // in Google Maps, Waze or Apple Maps, is only shown to the organiser and riders who joined.
-export function RideDetailScreen({ ride, autoJoin = false }: { ride: RideDetail; autoJoin?: boolean }) {
+export function RideDetailScreen({
+  ride,
+  attendees = [],
+  autoJoin = false,
+}: {
+  ride: RideDetail;
+  attendees?: Attendee[];
+  autoJoin?: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -174,7 +182,49 @@ export function RideDetailScreen({ ride, autoJoin = false }: { ride: RideDetail;
               <span className="text-[15px] text-muted">{ride.notes}</span>
             </div>
           )}
-          <p className="mt-[18px] text-sm text-muted">{t.rideDetail.going(ride.going)}</p>
+          {ride.visibility === "private" && (
+            <div className="mt-3.5 flex items-start gap-3">
+              <span className="mt-0.5 shrink-0">
+                <Icon name="lock" />
+              </span>
+              <span>
+                <b className="block text-base font-semibold">{t.rideDetail.privateBadge}</b>
+                <span className="block text-[13px] leading-[19px] text-muted">
+                  {ride.mine ? t.rideDetail.privateOrganiser : t.rideDetail.privateRider}
+                </span>
+              </span>
+            </div>
+          )}
+          <section aria-label={t.rideDetail.whosGoing} className="mt-[18px]">
+            <div className="flex items-center gap-2 text-sm text-muted">
+              <Icon name="group" size={18} />
+              <span>{t.rideDetail.going(ride.going)}</span>
+            </div>
+            {inRide ? (
+              attendees.length > 0 && (
+                <ul className="mt-2.5 flex flex-col gap-1.5">
+                  {attendees.map((a, i) => (
+                    <li key={`${a.kind}-${i}`} className="flex items-center gap-3 rounded-[14px] bg-surface px-3.5 py-2.5 text-surface-fg">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-extrabold text-on-accent">
+                        {a.name.charAt(0).toUpperCase()}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+                        {a.name}
+                        {a.isMe && <span className="font-normal text-surface-muted"> ({t.rideDetail.youTag})</span>}
+                      </span>
+                      {a.kind !== "rider" && (
+                        <span className="shrink-0 text-xs font-bold text-surface-muted">
+                          {a.kind === "organiser" ? t.rideDetail.organiserTag : t.rideDetail.guestTag}
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )
+            ) : (
+              <p className="mt-1 text-[13px] font-semibold">{t.rideDetail.joinToSee}</p>
+            )}
+          </section>
           {error && (
             <p role="alert" className="mt-3 text-sm font-semibold text-danger">
               {error}

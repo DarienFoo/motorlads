@@ -1,22 +1,39 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { RideCard } from "@/components/RideCard";
-import { dayLabel, type Ride } from "@/lib/rides";
+import { createClient } from "@/lib/supabase/client";
+import { readPositionIfAllowed } from "@/lib/map";
+import { dayLabel, fetchRides, type Ride } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 type Tab = "nearby" | "going" | "mine";
 const tabs: Tab[] = ["nearby", "going", "mine"];
 
-// Rides tab: Nearby, Going and Mine. Sample rides for now; starting a ride arrives next.
-export function RidesScreen({ rides, loadError }: { rides: Ride[]; loadError: string | null }) {
+// Rides tab. Nearby = every upcoming public ride (yours and ones you joined included, with a tick),
+// soonest first. If location is already allowed, the phone's position is read once to show distances;
+// it is never stored. Going = rides you joined, Mine = rides you started (private ones show up here).
+export function RidesScreen({ rides: initialRides, loadError }: { rides: Ride[]; loadError: string | null }) {
   const [tab, setTab] = useState<Tab>("nearby");
+  const [rides, setRides] = useState(initialRides);
+
+  useEffect(() => {
+    let cancelled = false;
+    readPositionIfAllowed().then(async (pos) => {
+      if (!pos || cancelled) return;
+      const res = await fetchRides(createClient(), pos);
+      if (!cancelled && !res.error) setRides(res.rides);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const list =
     tab === "nearby"
-      ? rides.filter((r) => !r.joined && !r.mine)
+      ? rides.filter((r) => r.visibility === "public")
       : tab === "going"
         ? rides.filter((r) => r.joined && !r.mine)
         : rides.filter((r) => r.mine);
