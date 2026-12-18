@@ -5,6 +5,7 @@
   Components only use the semantic names below, so a look can change in one place.
 */
 :root {
+  color-scheme: only light;
   --bg: #ff6b1a;
   --fg: #121417;
   --surface: #f6f5f1;
@@ -36,6 +37,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #121417;
   --fg: #f6f5f1;
   --surface: #2a2e35;
