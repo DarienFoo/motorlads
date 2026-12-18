@@ -11,7 +11,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!session.vehicleType && !session.profileUnavailable) redirect("/welcome");
 
   return (
-    <SessionProvider name={session.name} vehicleType={session.vehicleType}>
+    <SessionProvider name={session.name} vehicleType={session.vehicleType} avatarPath={session.avatarPath}>
       <div className="flex h-dvh flex-col bg-bg text-fg">
         <main className="relative flex-1 overflow-y-auto">{children}</main>
         <BottomNav />

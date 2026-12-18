@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Avatar } from "@/components/Avatar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Icon, type IconName } from "@/components/Icon";
 import { PlaceMap } from "@/components/PlaceMap";
@@ -169,11 +170,24 @@ export function RideDetailScreen({
               hint={ride.area || ride.distanceKm != null ? t.rideDetail.exactLater : undefined}
             />
           )}
-          <InfoRow
-            icon="user"
-            title={t.rideDetail.organisedBy(ride.mine ? t.rideDetail.you : ride.organiserName)}
-            hint={vehicleLabel[ride.vehicle]}
-          />
+          {ride.organiserId ? (
+            <Link href={`/u/${ride.organiserId}`} className="mt-3.5 flex items-center gap-3 active:opacity-70">
+              <Avatar name={ride.organiserName} path={ride.organiserAvatar} size={36} />
+              <span className="min-w-0 flex-1">
+                <b className="block text-base font-semibold">
+                  {t.rideDetail.organisedBy(ride.mine ? t.rideDetail.you : ride.organiserName)}
+                </b>
+                <span className="block text-[13px] leading-[19px] text-muted">{t.rideDetail.viewProfile}</span>
+              </span>
+              <Icon name="chev" size={20} />
+            </Link>
+          ) : (
+            <InfoRow
+              icon="user"
+              title={t.rideDetail.organisedBy(ride.mine ? t.rideDetail.you : ride.organiserName)}
+              hint={vehicleLabel[ride.vehicle]}
+            />
+          )}
           {ride.notes && (
             <div className="mt-3.5 flex items-start gap-3">
               <span className="mt-0.5 shrink-0">
@@ -203,22 +217,34 @@ export function RideDetailScreen({
             {inRide ? (
               attendees.length > 0 && (
                 <ul className="mt-2.5 flex flex-col gap-1.5">
-                  {attendees.map((a, i) => (
-                    <li key={`${a.kind}-${i}`} className="flex items-center gap-3 rounded-[14px] bg-surface px-3.5 py-2.5 text-surface-fg">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-extrabold text-on-accent">
-                        {a.name.charAt(0).toUpperCase()}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
-                        {a.name}
-                        {a.isMe && <span className="font-normal text-surface-muted"> ({t.rideDetail.youTag})</span>}
-                      </span>
-                      {a.kind !== "rider" && (
-                        <span className="shrink-0 text-xs font-bold text-surface-muted">
-                          {a.kind === "organiser" ? t.rideDetail.organiserTag : t.rideDetail.guestTag}
+                  {attendees.map((a, i) => {
+                    const row = (
+                      <>
+                        <Avatar name={a.name} path={a.avatarPath} size={32} />
+                        <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+                          {a.name}
+                          {a.isMe && <span className="font-normal text-surface-muted"> ({t.rideDetail.youTag})</span>}
                         </span>
-                      )}
-                    </li>
-                  ))}
+                        {a.kind !== "rider" && (
+                          <span className="shrink-0 text-xs font-bold text-surface-muted">
+                            {a.kind === "organiser" ? t.rideDetail.organiserTag : t.rideDetail.guestTag}
+                          </span>
+                        )}
+                      </>
+                    );
+                    const cls = "flex items-center gap-3 rounded-[14px] bg-surface px-3.5 py-2.5 text-surface-fg";
+                    return (
+                      <li key={`${a.kind}-${i}`}>
+                        {a.userId ? (
+                          <Link href={`/u/${a.userId}`} className={`${cls} active:scale-[0.99]`}>
+                            {row}
+                          </Link>
+                        ) : (
+                          <div className={cls}>{row}</div>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
               )
             ) : (

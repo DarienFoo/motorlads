@@ -11,6 +11,8 @@ export type Session = {
   email: string;
   // null until the rider answers "What do you ride?"
   vehicleType: VehicleType | null;
+  avatarPath: string | null;
+  bio: string | null;
   // True when the profiles table couldn't be read (for example the migration hasn't been run).
   // The app still opens; onboarding is skipped because it couldn't be saved anyway.
   profileUnavailable: boolean;
@@ -26,7 +28,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("display_name, vehicle_type")
+    .select("display_name, vehicle_type, avatar_path, bio")
     .eq("id", claims.sub)
     .maybeSingle();
 
@@ -39,6 +41,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
     name,
     email: String(claims.email ?? meta.email ?? ""),
     vehicleType: (profile?.vehicle_type as VehicleType | null) ?? null,
+    avatarPath: (profile?.avatar_path as string | null) ?? null,
+    bio: (profile?.bio as string | null) ?? null,
     profileUnavailable: Boolean(error),
   };
 });
