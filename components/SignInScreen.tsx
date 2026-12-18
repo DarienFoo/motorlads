@@ -6,12 +6,11 @@ import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/i18n";
 
 type Props = {
-  showSplash: boolean;
   configured: boolean;
   authFailed: boolean;
 };
 
-export function SignInScreen({ showSplash, configured, authFailed }: Props) {
+export function SignInScreen({ configured, authFailed }: Props) {
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(authFailed);
 
@@ -34,7 +33,19 @@ export function SignInScreen({ showSplash, configured, authFailed }: Props) {
 
   return (
     <main className="relative flex h-dvh flex-col overflow-hidden bg-bg text-fg">
-      <div className="flex flex-1 flex-col items-center justify-center gap-7 px-7 pb-24 text-center">
+      {/* Faint road lines behind the logo */}
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        viewBox="0 0 390 844"
+        preserveAspectRatio="xMidYMid slice"
+        aria-hidden
+      >
+        <g fill="none" strokeLinecap="round" style={{ stroke: "var(--deco)", opacity: "var(--deco-opacity)" }}>
+          <path d="M-10 560 C90 520 170 600 270 560 S380 480 400 500" strokeWidth="12" />
+          <path d="M60 860 C90 720 120 640 190 560" strokeWidth="9" />
+        </g>
+      </svg>
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-7 px-7 pb-10 text-center">
         <Wordmark size="lg" />
         <p className="font-wordmark text-[30px] font-bold italic uppercase leading-[34px] tracking-[0.03em]">
           {t.tagline.line1}
@@ -43,7 +54,7 @@ export function SignInScreen({ showSplash, configured, authFailed }: Props) {
         </p>
       </div>
 
-      <div className="flex flex-col gap-3.5 px-6 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+      <div className="relative flex flex-col gap-3.5 px-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
         {message && (
           <p role="alert" className="text-center text-sm font-semibold text-fg">
             {message}
@@ -65,15 +76,6 @@ export function SignInScreen({ showSplash, configured, authFailed }: Props) {
         </button>
         <p className="text-center text-xs text-muted">{t.signIn.free}</p>
       </div>
-
-      {showSplash && (
-        <div
-          className="splash-layer fixed inset-0 z-50 flex items-center justify-center bg-bg"
-          aria-hidden
-        >
-          <Wordmark size="lg" />
-        </div>
-      )}
     </main>
   );
 }

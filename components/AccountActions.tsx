@@ -13,7 +13,7 @@ export function AccountActions() {
 
   async function leave() {
     await createClient().auth.signOut();
-    router.replace("/sign-in?s=0");
+    router.replace("/sign-in");
     router.refresh();
   }
 
@@ -32,18 +32,18 @@ export function AccountActions() {
 
   return (
     <>
-      <div className="flex flex-col gap-3">
+      <div className="mt-3 flex flex-col gap-3">
         <button
           type="button"
           onClick={leave}
-          className="h-14 rounded-2xl border-[1.5px] border-line text-base font-bold"
+          className="flex min-h-[60px] items-center justify-center rounded-2xl bg-surface text-base font-bold text-surface-fg"
         >
           {t.profile.signOut}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="h-14 rounded-2xl border-[1.5px] border-danger text-base font-bold text-danger"
+          className="flex min-h-[60px] items-center justify-center rounded-2xl bg-surface text-base font-bold text-danger"
         >
           {t.profile.deleteAccount}
         </button>

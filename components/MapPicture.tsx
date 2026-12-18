@@ -4,7 +4,17 @@ import { t } from "@/lib/i18n";
 // A static picture of a map, drawn in code. It stands in for the real map (MapLibre)
 // that arrives with real rides. Each ride is a dashed circle: an approximate area, never
 // the exact meeting point.
-export function MapPicture({ rides, selectedId }: { rides: MockRide[]; selectedId?: string }) {
+export function MapPicture({
+  rides,
+  selectedId,
+  onSelect,
+  showMe = true,
+}: {
+  rides: MockRide[];
+  selectedId?: string;
+  onSelect?: (id: string) => void;
+  showMe?: boolean;
+}) {
   return (
     <svg
       viewBox="0 0 390 600"
@@ -35,7 +45,24 @@ export function MapPicture({ rides, selectedId }: { rides: MockRide[]; selectedI
       {rides.map((ride) => {
         const selected = ride.id === selectedId;
         return (
-          <g key={ride.id}>
+          <g
+            key={ride.id}
+            role={onSelect ? "button" : undefined}
+            tabIndex={onSelect ? 0 : undefined}
+            aria-label={onSelect ? `${ride.title}, ${formatRideTime(ride).time} ${formatRideTime(ride).period}, ${ride.area}` : undefined}
+            onClick={onSelect ? () => onSelect(ride.id) : undefined}
+            onKeyDown={
+              onSelect
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelect(ride.id);
+                    }
+                  }
+                : undefined
+            }
+            className={onSelect ? "cursor-pointer outline-none" : undefined}
+          >
             <circle
               cx={ride.pin.x}
               cy={ride.pin.y}
@@ -66,8 +93,12 @@ export function MapPicture({ rides, selectedId }: { rides: MockRide[]; selectedI
           </g>
         );
       })}
-      <circle cx="190" cy="318" r="20" fillOpacity="0.22" style={{ fill: "var(--map-user)" }} />
-      <circle cx="190" cy="318" r="7.5" strokeWidth="3" style={{ fill: "var(--map-user)", stroke: "var(--surface)" }} />
+      {showMe && (
+        <>
+          <circle cx="190" cy="318" r="20" fillOpacity="0.22" style={{ fill: "var(--map-user)" }} />
+          <circle cx="190" cy="318" r="7.5" strokeWidth="3" style={{ fill: "var(--map-user)", stroke: "var(--surface)" }} />
+        </>
+      )}
     </svg>
   );
 }

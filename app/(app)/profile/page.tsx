@@ -1,40 +1,22 @@
-import { AccountActions } from "@/components/AccountActions";
-import { ThemeChoice } from "@/components/ThemeChoice";
-import { currentFirstName } from "@/lib/user";
-import { createClient } from "@/lib/supabase/server";
+import { ListRow } from "@/components/ListRow";
+import { ProfileHeader } from "@/components/ProfileHeader";
+import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { t } from "@/lib/i18n";
 
-export const dynamic = "force-dynamic";
-
-export default async function ProfilePage() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  const name = user ? await currentFirstName(user) : t.profile.fallbackName;
-
+export default function ProfilePage() {
   return (
-    <div className="flex min-h-full flex-col gap-6 px-5 pb-6 pt-6">
-      <h1 className="font-display text-[30px] font-extrabold" style={{ fontStretch: "112%" }}>
-        {t.profile.title}
-      </h1>
-
-      <div className="flex items-center gap-4">
-        <div
-          aria-hidden
-          className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-surface text-3xl font-extrabold text-surface-fg"
-        >
-          {name.charAt(0).toUpperCase()}
-        </div>
-        <div className="font-display text-[26px] font-extrabold" style={{ fontStretch: "112%" }}>
-          {name}
-        </div>
+    <div className="px-5 pb-6 pt-6">
+      <div className="mb-3 flex items-center justify-between">
+        <h1 className="font-display text-[30px] font-extrabold leading-tight" style={{ fontStretch: "112%" }}>
+          {t.profile.title}
+        </h1>
+        <ThemeToggleButton />
       </div>
-
-      <ThemeChoice />
-      <div className="mt-auto">
-        <AccountActions />
-      </div>
+      <ProfileHeader />
+      <ListRow title={t.profile.myRides} hint={t.profile.myRidesHint} href="/rides" />
+      <ListRow title={t.profile.savedRoutes} hint={t.profile.savedRoutesHint} badge={t.profile.soon} />
+      <ListRow title={t.profile.garage} hint={t.profile.garageHint} badge={t.profile.soon} />
+      <ListRow title={t.profile.settings} href="/settings" />
     </div>
   );
 }

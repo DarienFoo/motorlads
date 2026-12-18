@@ -72,7 +72,8 @@ business accounts, payments and partners come after we have users.
 - One feature per session. Don't refactor unrelated code.
 - Store all times in UTC; display in the ride location's local time zone.
 - No hard-coded user-facing text; use a simple i18n layer (English only for now).
-- Every table has RLS.
+- Every table has RLS, and an explicit `grant ... to authenticated` in its migration (new Supabase projects
+  no longer grant API access to new tables automatically; guests get grants only where a rule allows).
 - Ride share links (/r/[id]) must work without an account, with per-ride link-preview
   metadata (title, date, place), and allow guest RSVP (name only, rate-limited).
   Guests read ride data and the organiser's display name only through security
@@ -146,4 +147,7 @@ featured/sponsored placements, affiliates, news/media.
   Home with static map of mock rides and Ride Now placeholder (no location request); bottom nav; Rides placeholder;
   Profile with Orange/Dark switch, sign out and delete account; PWA manifest, placeholder icons, service worker.
   Orange is the default look, dark is the alternative. Welcome and location-primer screens are not built yet.
+- Session 1b (PR open): "What do you ride?" welcome (saves profiles.vehicle_type; shown while it is null) and location primer
+  (only triggers the browser prompt, position discarded); avatar opens Profile; splash plays once per visit (sessionStorage),
+  signed in or out; tab switching sped up (getClaims in proxy, name/vehicle read once in the app layout, loading skeleton).
 - Next: build step 2 (profiles + daily activity), then step 3 (rides, and MapLibre replaces the static map).
