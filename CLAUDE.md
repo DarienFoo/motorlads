@@ -158,4 +158,5 @@ featured/sponsored placements, affiliates, news/media.
   search + move-the-map pin), ride details, real rides on Home (interactive Google map) and the Rides tab,
   join/leave/cancel. Ride Now opens a sheet of rides starting soon, or New ride set for 30 minutes from now.
 - Edit ride (0004_update_ride.sql): organiser-only update_ride function; the form is reused prefilled. New start times stay within 14 days of creation.
-- Next: share link /r/[id] + guest RSVP, activity_days, report/block, events.
+- Sharing (0006_sharing.sql): public ride page /r/[id] (link-preview metadata, no exact spot or notes), guest RSVP by name (guest_rsvp, rate-limited per ride and per IP), sign-up sheet pushing "Join now, all features free", shareable profile /u/[id] (first name + vehicle type). Guests read data only through public_ride/public_profile. Guest names are visible to the organiser in the DB only for now; no UI yet.
+- Next: activity_days, report/block, events.

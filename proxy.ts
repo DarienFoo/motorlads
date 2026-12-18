@@ -2,9 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, supabasePublicKey, supabaseUrl } from "@/lib/supabase/env";
 
-// Paths anyone can open without signing in. Ride share links (/r/...) join this list
-// when they are built.
-const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/r/"];
+// Paths anyone can open without signing in: ride share links (/r/...) and shared profiles (/u/...).
+const PUBLIC_PREFIXES = ["/sign-in", "/auth", "/r/", "/u/"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(p.endsWith("/") ? p : `${p}/`));

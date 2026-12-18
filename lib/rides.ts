@@ -81,6 +81,50 @@ export async function fetchRide(
   return { ride: row ? toDetail(row) : null, error: null };
 }
 
+// What a guest (no account) may see of a ride. No exact spot, no notes.
+export type PublicRide = Pick<Ride, "id" | "title" | "vehicle" | "startsAtUtc" | "timeZone" | "area" | "going"> & {
+  organiserName: string;
+  cancelled: boolean;
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function fetchPublicRide(supabase: SupabaseClient, id: string): Promise<PublicRide | null> {
+  if (!UUID.test(id)) return null;
+  const { data, error } = await supabase.rpc("public_ride", { p_id: id });
+  const r = ((data ?? []) as Row[])[0];
+  if (error || !r) return null;
+  return {
+    id: String(r.id),
+    title: String(r.title),
+    vehicle: r.vehicle_type as Vehicle,
+    startsAtUtc: new Date(String(r.starts_at)).toISOString(),
+    timeZone: String(r.time_zone),
+    area: (r.area_label as string | null) ?? null,
+    going: Number(r.going),
+    organiserName: String(r.organiser_name ?? ""),
+    cancelled: r.status === "cancelled",
+  };
+}
+
+export async function fetchPublicProfile(
+  supabase: SupabaseClient,
+  id: string,
+): Promise<{ name: string; vehicle: Vehicle | null } | null> {
+  if (!UUID.test(id)) return null;
+  const { data, error } = await supabase.rpc("public_profile", { p_id: id });
+  const r = ((data ?? []) as Row[])[0];
+  if (error || !r) return null;
+  return { name: String(r.display_name ?? ""), vehicle: (r.vehicle_type as Vehicle | null) ?? null };
+}
+
+// "Sat 20 Dec" in the ride's own time zone (used in link previews).
+export function shortDate(ride: Pick<Ride, "startsAtUtc" | "timeZone">) {
+  return new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short", timeZone: ride.timeZone }).format(
+    new Date(ride.startsAtUtc),
+  );
+}
+
 export function formatRideTime(ride: Pick<Ride, "startsAtUtc" | "timeZone">) {
   const parts = new Intl.DateTimeFormat("en", {
     hour: "numeric",

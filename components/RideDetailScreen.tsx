@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Icon, type IconName } from "@/components/Icon";
 import { PlaceMap } from "@/components/PlaceMap";
 import { createClient } from "@/lib/supabase/client";
+import { rideLink, shareLink } from "@/lib/share";
 import { dayLabel, formatRideTime, mapLinks, timeZoneCity, type RideDetail } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
@@ -28,11 +29,13 @@ function InfoRow({ icon, title, hint }: { icon: IconName; title: string; hint?: 
 
 // One ride. Everyone sees the approximate area. The exact meeting spot, with buttons that open it
 // in Google Maps, Waze or Apple Maps, is only shown to the organiser and riders who joined.
-export function RideDetailScreen({ ride }: { ride: RideDetail }) {
+export function RideDetailScreen({ ride, autoJoin = false }: { ride: RideDetail; autoJoin?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [shareNote, setShareNote] = useState<string | null>(null);
+  const autoJoined = useRef(false);
 
   const inRide = ride.joined || ride.mine;
   const { time, period } = formatRideTime(ride);
@@ -52,6 +55,22 @@ export function RideDetailScreen({ ride }: { ride: RideDetail }) {
     router.refresh();
   }
 
+  async function share() {
+    const when = `${dayLabel(ride)}, ${time} ${period}`;
+    const res = await shareLink({ url: rideLink(ride.id), title: ride.title, text: t.share.rideText(ride.title, when) });
+    setShareNote(res === "copied" ? t.share.copied : res === "failed" ? t.share.failed : null);
+    if (res !== "shared") setTimeout(() => setShareNote(null), 3000);
+  }
+
+  // Coming back from a shared link and signing in: join the ride for them, once.
+  useEffect(() => {
+    if (!autoJoin || autoJoined.current || inRide || ride.cancelled) return;
+    autoJoined.current = true;
+    createClient()
+      .rpc("join_ride", { p_id: ride.id })
+      .then(() => router.replace(`/rides/${ride.id}`));
+  }, [autoJoin, inRide, ride.cancelled, ride.id, router]);
+
   const primary = "flex h-14 flex-1 items-center justify-center rounded-2xl bg-accent text-base font-bold text-on-accent active:scale-[0.98] disabled:opacity-60";
   const outline = "flex h-14 flex-1 items-center justify-center rounded-2xl border-[1.5px] border-line text-base font-bold active:scale-[0.98] disabled:opacity-60";
 
@@ -66,7 +85,14 @@ export function RideDetailScreen({ ride }: { ride: RideDetail }) {
           <Icon name="back" />
         </Link>
         <h1 className="flex-1 text-center text-[17px] font-bold">{t.rideDetail.title}</h1>
-        <span className="w-11" />
+        <button
+          type="button"
+          onClick={share}
+          aria-label={t.share.button}
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-surface-fg active:scale-95"
+        >
+          <Icon name="share" />
+        </button>
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -152,6 +178,11 @@ export function RideDetailScreen({ ride }: { ride: RideDetail }) {
           {error && (
             <p role="alert" className="mt-3 text-sm font-semibold text-danger">
               {error}
+            </p>
+          )}
+          {shareNote && (
+            <p role="status" className="mt-3 text-sm font-semibold">
+              {shareNote}
             </p>
           )}
         </div>
