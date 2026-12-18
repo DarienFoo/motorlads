@@ -19,7 +19,7 @@ people back every week and every share link brings in new users.
   gestures, native-feeling sheets), works one-handed at a meetup with bad signal.
   Polish and reliability beat feature count. If a screen feels clunky, fix it
   before adding the next feature.
-- Markets: launch in APAC; pilot first in Europe through friends. Build for any
+- Markets: launch and pilot in APAC, starting in Malaysia, then go global. Build for any
   country from day one (UTC times, local time zones, i18n, no country-only logic).
 
 Later revenue (all paid by businesses; none of it is built in the MVP):
@@ -97,7 +97,19 @@ We store where rides meet, never where people are.
 - No location permission: list rides soonest first, without distances.
 - Exact meet point is visible only to the organiser and people who RSVP'd. After
   RSVP, show buttons that open it in the rider's own nav app (Google Maps, Waze,
-  Apple Maps) via their deep links. No in-app maps or navigation.
+  Apple Maps) via their deep links. No in-app turn-by-turn navigation.
+- Home shows a map of nearby rides (approved 17 Dec). Each ride is drawn as an
+  approximate area (a fuzzy circle), never the exact meet point; the exact point
+  appears only on the ride page after RSVP. The user's own position is shown on the
+  map from the one-time read for that search and is never stored. Until rides exist
+  (build step 3), Home uses mock rides.
+- Map stack (approved 17 Dec): MapLibre GL JS with free OpenFreeMap tiles; MapTiler is
+  the fallback if OpenFreeMap proves unreliable. No Google Maps embed (cost). Show the
+  required tile attribution. Session 1 only draws a static map picture with mock rides,
+  so MapLibre is added in the session that builds real rides (build step 3), not before.
+- Navigation: after RSVP only, build deep links that open the rider's own Google Maps or
+  Waze (Apple Maps too) at the exact spot. Never build or expose those links before RSVP,
+  and never put the exact point in Home, list or share-preview data.
 - Live location only during an active ride, post-MVP (see Out of scope).
 
 ## MVP scope (in)
@@ -120,4 +132,18 @@ featured/sponsored placements, affiliates, news/media.
   extensions schema, nullable vehicle_type, no profile-delete policy (delete account
   goes through auth.users). Later migrations are drafted in the data model doc.
 - Vision and business model added (2 Dec); investor one-pager source in docs/.
-- Next: run prompts/session-1.md in Claude Code.
+- Branding mockups (orange, Chakra Petch wordmark with a cap on the A) and a Home-with-map
+  layout are on the design canvas. Chosen: Chakra Petch wordmark, snapback cap over the L and A
+  at 0.95 of the letter height, on dark, light and orange backgrounds. Branding is parked: app icon
+  and whether the app itself goes orange are decided later, so build colours as Tailwind theme tokens.
+- Tagline (decided 17 Dec): "Roll out together." Open app: logo splash about 1s, then it slides up to
+  the sign-in screen with the tagline. Taglines live in the i18n file so a rebrand is a text change.
+- App pages for the start (mocked in dark and orange on the design canvas): splash, sign-in, welcome
+  (bikes/cars/both), location primer, Home (map), Home with location off (list), Rides tab, nobody-nearby
+  state, ride details before and after RSVP, create ride, share, profile, settings (sign out, delete
+  account), report/block sheet, offline state. Dark vs orange as the app's main look is still open.
+- Session 1 built (PR open): Next.js app scaffolded; splash + Google sign-in with tagline; protected routes (proxy.ts);
+  Home with static map of mock rides and Ride Now placeholder (no location request); bottom nav; Rides placeholder;
+  Profile with Orange/Dark switch, sign out and delete account; PWA manifest, placeholder icons, service worker.
+  Orange is the default look, dark is the alternative. Welcome and location-primer screens are not built yet.
+- Next: build step 2 (profiles + daily activity), then step 3 (rides, and MapLibre replaces the static map).
