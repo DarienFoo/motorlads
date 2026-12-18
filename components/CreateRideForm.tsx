@@ -76,7 +76,7 @@ export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) 
   const timeZone = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : "UTC";
 
   const nameBad = tried && title.trim().length === 0;
-  const meetBad = tried && (!point || point.placeName.trim().length === 0);
+  const meetBad = tried && !point;
   const timeProblem =
     start && start.getTime() < now.getTime() - 60_000
       ? t.createRide.pastError
@@ -90,7 +90,7 @@ export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) 
     e.preventDefault();
     setTried(true);
     setProblem(null);
-    if (title.trim().length === 0 || !point || point.placeName.trim().length === 0 || !start || timeProblem) return;
+    if (title.trim().length === 0 || !point || !start || timeProblem) return;
     setBusy(true);
     const { data, error } = await createClient().rpc("create_ride", {
       p_title: title.trim(),
@@ -99,7 +99,7 @@ export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) 
       p_time_zone: timeZone,
       p_lat: point.lat,
       p_lng: point.lng,
-      p_place_name: point.placeName.trim(),
+      p_place_name: point.placeName.trim() || t.createRide.droppedPin,
       p_place_address: point.placeAddress,
       p_area_label: point.area,
       p_notes: notes.trim() || null,
@@ -177,7 +177,7 @@ export function CreateRideForm({ defaultVehicle }: { defaultVehicle: Vehicle }) 
               aria-label={t.createRide.customLabel}
               value={custom}
               onChange={(e) => setCustom(e.target.value)}
-              className="mt-2.5 block w-full rounded-xl border-[1.5px] border-line bg-transparent px-3 py-2 text-base"
+              className="mt-2.5 block h-11 w-full min-w-0 max-w-full appearance-none rounded-xl border-[1.5px] border-line bg-transparent px-3 text-left text-base [&::-webkit-date-and-time-value]:min-w-0 [&::-webkit-date-and-time-value]:text-left"
             />
           )}
         </Field>
