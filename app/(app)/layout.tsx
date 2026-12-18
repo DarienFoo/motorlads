@@ -8,10 +8,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // visit, not on every tap.
   const session = await getSession();
   if (!session) redirect("/sign-in");
-  if (!session.vehicleType) redirect("/welcome");
+  if (!session.vehicleType && !session.profileUnavailable) redirect("/welcome");
 
   return (
-    <SessionProvider name={session.name}>
+    <SessionProvider name={session.name} vehicleType={session.vehicleType}>
       <div className="flex h-dvh flex-col bg-bg text-fg">
         <main className="relative flex-1 overflow-y-auto">{children}</main>
         <BottomNav />

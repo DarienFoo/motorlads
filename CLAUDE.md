@@ -72,7 +72,8 @@ business accounts, payments and partners come after we have users.
 - One feature per session. Don't refactor unrelated code.
 - Store all times in UTC; display in the ride location's local time zone.
 - No hard-coded user-facing text; use a simple i18n layer (English only for now).
-- Every table has RLS.
+- Every table has RLS, and an explicit `grant ... to authenticated` in its migration (new Supabase projects
+  no longer grant API access to new tables automatically; guests get grants only where a rule allows).
 - Ride share links (/r/[id]) must work without an account, with per-ride link-preview
   metadata (title, date, place), and allow guest RSVP (name only, rate-limited).
   Guests read ride data and the organiser's display name only through security

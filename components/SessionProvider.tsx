@@ -1,15 +1,26 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { VehicleType } from "@/lib/session";
 
-// The signed-in rider's first name, loaded once by the app layout so the tabs
-// never wait on it when you switch between them.
-const NameContext = createContext("");
+type Value = { name: string; vehicleType: VehicleType | null };
 
-export function SessionProvider({ name, children }: { name: string; children: React.ReactNode }) {
-  return <NameContext.Provider value={name}>{children}</NameContext.Provider>;
+// The signed-in rider's first name and vehicle, loaded once by the app layout so the tabs
+// never wait on them when you switch between them.
+const SessionContext = createContext<Value>({ name: "", vehicleType: null });
+
+export function SessionProvider({
+  name,
+  vehicleType,
+  children,
+}: Value & { children: React.ReactNode }) {
+  return <SessionContext.Provider value={{ name, vehicleType }}>{children}</SessionContext.Provider>;
+}
+
+export function useSession() {
+  return useContext(SessionContext);
 }
 
 export function useFirstName() {
-  return useContext(NameContext);
+  return useContext(SessionContext).name;
 }

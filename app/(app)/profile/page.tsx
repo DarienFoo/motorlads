@@ -1,21 +1,22 @@
-import { AccountActions } from "@/components/AccountActions";
-import { ThemeChoice } from "@/components/ThemeChoice";
+import { ListRow } from "@/components/ListRow";
 import { ProfileHeader } from "@/components/ProfileHeader";
+import { ThemeToggleButton } from "@/components/ThemeToggleButton";
 import { t } from "@/lib/i18n";
 
 export default function ProfilePage() {
   return (
-    <div className="flex min-h-full flex-col gap-6 px-5 pb-6 pt-6">
-      <h1 className="font-display text-[30px] font-extrabold" style={{ fontStretch: "112%" }}>
-        {t.profile.title}
-      </h1>
-
-      <ProfileHeader />
-
-      <ThemeChoice />
-      <div className="mt-auto">
-        <AccountActions />
+    <div className="px-5 pb-6 pt-6">
+      <div className="mb-3 flex items-center justify-between">
+        <h1 className="font-display text-[30px] font-extrabold leading-tight" style={{ fontStretch: "112%" }}>
+          {t.profile.title}
+        </h1>
+        <ThemeToggleButton />
       </div>
+      <ProfileHeader />
+      <ListRow title={t.profile.myRides} hint={t.profile.myRidesHint} href="/rides" />
+      <ListRow title={t.profile.savedRoutes} hint={t.profile.savedRoutesHint} badge={t.profile.soon} />
+      <ListRow title={t.profile.garage} hint={t.profile.garageHint} badge={t.profile.soon} />
+      <ListRow title={t.profile.settings} href="/settings" />
     </div>
   );
 }

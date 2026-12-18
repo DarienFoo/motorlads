@@ -8,8 +8,12 @@ export type Session = {
   userId: string;
   // First name only, never the full Google name.
   name: string;
+  email: string;
   // null until the rider answers "What do you ride?"
   vehicleType: VehicleType | null;
+  // True when the profiles table couldn't be read (for example the migration hasn't been run).
+  // The app still opens; onboarding is skipped because it couldn't be saved anyway.
+  profileUnavailable: boolean;
 };
 
 // Who is signed in, read once per request (React cache). getClaims() checks the token's
@@ -20,7 +24,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const claims = data?.claims;
   if (!claims?.sub) return null;
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("display_name, vehicle_type")
     .eq("id", claims.sub)
@@ -30,5 +34,11 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const raw = String(meta.given_name ?? meta.full_name ?? meta.name ?? "");
   const name = profile?.display_name || raw.trim().split(/\s+/)[0] || t.profile.fallbackName;
 
-  return { userId: claims.sub, name, vehicleType: (profile?.vehicle_type as VehicleType | null) ?? null };
+  return {
+    userId: claims.sub,
+    name,
+    email: String(claims.email ?? meta.email ?? ""),
+    vehicleType: (profile?.vehicle_type as VehicleType | null) ?? null,
+    profileUnavailable: Boolean(error),
+  };
 });

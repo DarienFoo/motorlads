@@ -23,6 +23,9 @@
   --wm-cap: #121417;
   --wm-brim: #f6f5f1;
   --tagline-accent: #f6f5f1;
+  /* sign-in road lines */
+  --deco: #f6f5f1;
+  --deco-opacity: 0.25;
   /* map */
   --map-land: #f1eee6;
   --map-water: #cfe3ec;
@@ -50,6 +53,8 @@
   --wm-cap: #f6f5f1;
   --wm-brim: #ff6b1a;
   --tagline-accent: #ff6b1a;
+  --deco: #2a2e35;
+  --deco-opacity: 1;
   --map-land: #1a1e23;
   --map-water: #14212b;
   --map-park: #15231d;

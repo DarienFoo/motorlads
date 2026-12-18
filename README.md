@@ -15,7 +15,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run build`.
 ## One-time setup
 
 **Supabase** (project dashboard)
-1. SQL Editor: run `supabase/migrations/0001_profiles.sql`.
+1. SQL Editor: run `supabase/migrations/0001_profiles.sql`, then `supabase/migrations/0002_profiles_grants.sql`.
 2. Authentication > Providers > Google: enable it and paste the Google client ID and secret.
 3. Authentication > URL Configuration: set the Site URL to your Vercel production URL and add these Redirect URLs:
    - `http://localhost:3000/auth/callback`
@@ -38,6 +38,7 @@ Checks: `npm run typecheck`, `npm run lint`, `npm run build`.
 - Continue with Google. The first time, "What do you ride?" (Bikes, Cars, Both) appears, then the location primer. Allow location or Not now both lead to Home.
 - Home shows your first name, a map of sample rides and the Ride Now button at the bottom. The round initial at the top right opens Profile.
 - Switching Home, Rides and Profile is instant (a skeleton shows while a tab loads).
-- Profile > Orange/Dark switches the look. Sign out returns to sign-in. Signed out, opening `/` redirects to sign-in.
+- Rides tab: Nearby, Going and Mine with sample rides grouped by day. Profile has rows for My rides, Saved routes, Garage and Settings; the moon/sun button switches Orange/Dark, and Settings holds Look, What you ride, Sign out and Delete account.
+- (old) Profile > Orange/Dark switches the look. Sign out returns to sign-in. Signed out, opening `/` redirects to sign-in.
 - Delete account asks to confirm, removes the auth user (and the profile row) and returns to sign-in.
 - To see "What do you ride?" again, run `update public.profiles set vehicle_type = null where id = '<your user id>';` in the Supabase SQL editor.
