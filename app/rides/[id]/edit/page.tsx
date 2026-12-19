@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { CreateRideForm } from "@/components/CreateRideForm";
-import { fetchRide } from "@/lib/rides";
+import { fetchRide, fetchRoute } from "@/lib/rides";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,7 +10,19 @@ export default async function EditRidePage({ params }: { params: Promise<{ id: s
   const session = await getSession();
   if (!session) redirect("/sign-in");
 
-  const { ride } = await fetchRide(await createClient(), id);
+  const supabase = await createClient();
+  const { ride } = await fetchRide(supabase, id);
   if (!ride || !ride.mine || ride.cancelled || !ride.spot) redirect(`/rides/${id}`);
-  return <CreateRideForm defaultVehicle={ride.vehicle} edit={ride} />;
+  // The stops after the meetup (stop 0 is the meet point, edited above).
+  const stops = (await fetchRoute(supabase, id))
+    .filter((s) => s.seq > 0 && s.point && s.name)
+    .map((s) => ({
+      lat: s.point!.lat,
+      lng: s.point!.lng,
+      placeName: s.name!,
+      placeAddress: s.address,
+      placeId: null,
+      area: null,
+    }));
+  return <CreateRideForm defaultVehicle={ride.vehicle} edit={ride} stops={stops} />;
 }

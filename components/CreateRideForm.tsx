@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { MeetPointPicker, type MeetPoint } from "@/components/MeetPointPicker";
+import { RouteStopsEditor } from "@/components/RouteStopsEditor";
 import { createClient } from "@/lib/supabase/client";
 import type { RideDetail, Vehicle, Visibility } from "@/lib/rides";
 import { t } from "@/lib/i18n";
@@ -54,7 +55,29 @@ function toLocalInput(d: Date) {
 
 // Start a ride: a name, a time, where to meet, who it's for. Times are saved in UTC and shown in
 // the ride's time zone (taken from this phone, which is where the ride starts).
-export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehicle; edit?: RideDetail }) {
+// The stops as the server wants them (in order), as text so two lists can be compared.
+function stopsJson(stops: MeetPoint[]) {
+  return JSON.stringify(
+    stops.map((s) => ({
+      lat: s.lat,
+      lng: s.lng,
+      name: s.placeName.trim() || t.createRide.droppedPin,
+      address: s.placeAddress,
+      place_id: s.placeId,
+    })),
+  );
+}
+
+export function CreateRideForm({
+  defaultVehicle,
+  edit,
+  stops: savedStops = [],
+}: {
+  defaultVehicle: Vehicle;
+  edit?: RideDetail;
+  // When editing: the stops after the meetup, as saved.
+  stops?: MeetPoint[];
+}) {
   const router = useRouter();
   const [title, setTitle] = useState(edit?.title ?? "");
   const [when, setWhen] = useState<When>(edit ? "custom" : "in30");
@@ -74,6 +97,12 @@ export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehic
   const [vehicle, setVehicle] = useState<Vehicle>(edit?.vehicle ?? defaultVehicle);
   const [visibility, setVisibility] = useState<Visibility>(edit?.visibility ?? "public");
   const [notes, setNotes] = useState(edit?.notes ?? "");
+  const [stops, setStops] = useState<MeetPoint[]>(savedStops);
+  // What the server has for the stops, so they are only re-saved when they changed (saving resets
+  // the host's Arrived/Departed ticks).
+  const [savedJson, setSavedJson] = useState(() => stopsJson(savedStops));
+  // Set once the ride exists, so pressing save again after a stops error updates it instead of making a second ride.
+  const [rideId, setRideId] = useState<string | null>(edit?.id ?? null);
   const [now, setNow] = useState(() => new Date());
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -131,19 +160,31 @@ export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehic
       p_place_id: point.placeId,
       p_visibility: visibility,
     };
-    const { data, error } = edit
-      ? await createClient().rpc("update_ride", { p_id: edit.id, ...fields })
+    const { data, error } = rideId
+      ? await createClient().rpc("update_ride", { p_id: rideId, ...fields })
       : await createClient().rpc("create_ride", fields);
-    const id = edit ? edit.id : (data as string | null);
+    const id = rideId ?? (data as string | null);
     if (error || !id) {
-      console.error(edit ? "update_ride failed" : "create_ride failed", error);
+      console.error(rideId ? "update_ride failed" : "create_ride failed", error);
       setBusy(false);
       setProblem(
         error?.code === "54000"
           ? t.createRide.tooMany
-          : `${edit ? t.createRide.saveFailed : t.createRide.failed} (${error?.code || error?.message || "unknown"})`,
+          : `${rideId ? t.createRide.saveFailed : t.createRide.failed} (${error?.code || error?.message || "unknown"})`,
       );
       return;
+    }
+    setRideId(id);
+    const wanted = stopsJson(stops);
+    if (wanted !== savedJson) {
+      const { error: stopsError } = await createClient().rpc("set_ride_stops", { p_id: id, p_stops: JSON.parse(wanted) });
+      if (stopsError) {
+        console.error("set_ride_stops failed", stopsError);
+        setBusy(false);
+        setProblem(`${t.createRide.stopsFailed} (${stopsError.code || stopsError.message})`);
+        return;
+      }
+      setSavedJson(wanted);
     }
     router.replace(`/rides/${id}`);
     router.refresh();
@@ -221,6 +262,8 @@ export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehic
           <MeetPointPicker value={point} onChange={setPoint} error={meetBad} />
         </Field>
 
+        <RouteStopsEditor stops={stops} onChange={setStops} />
+
         <div className="mb-2 mt-1.5 text-xs font-bold uppercase tracking-[0.06em] text-muted">{t.createRide.whoFor}</div>
         <div role="group" aria-label={t.createRide.whoFor} className="mb-3 flex gap-1 rounded-[14px] bg-surface p-1">
           {vehicles.map((v) => (
@@ -287,7 +330,7 @@ export function CreateRideForm({ defaultVehicle, edit }: { defaultVehicle: Vehic
           disabled={busy}
           className="flex h-14 w-full items-center justify-center rounded-2xl bg-accent text-base font-bold text-on-accent active:scale-[0.98] disabled:opacity-60"
         >
-          {busy ? (edit ? t.createRide.saving : t.createRide.creating) : edit ? t.createRide.save : t.createRide.create}
+          {busy ? (rideId ? t.createRide.saving : t.createRide.creating) : rideId ? t.createRide.save : t.createRide.create}
         </button>
       </div>
     </main>

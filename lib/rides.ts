@@ -112,6 +112,54 @@ export async function fetchAttendees(supabase: SupabaseClient, id: string): Prom
   }));
 }
 
+// One stop on a ride's route. Stop 0 is the meet point. Name, address and point are only filled in
+// for the organiser and riders who joined; everyone else just gets the stop numbers.
+export type RouteStop = {
+  seq: number;
+  name: string | null;
+  address: string | null;
+  point: { lat: number; lng: number } | null;
+  arrivedAt: string | null; // UTC; set when the host taps Arrived
+  departedAt: string | null; // UTC; set when the host taps Departed
+};
+
+export async function fetchRoute(supabase: SupabaseClient, id: string): Promise<RouteStop[]> {
+  const { data, error } = await supabase.rpc("ride_route", { p_id: id });
+  if (error) return [];
+  return ((data ?? []) as Row[]).map((r) => ({
+    seq: Number(r.seq),
+    name: (r.place_name as string | null) ?? null,
+    address: (r.place_address as string | null) ?? null,
+    point: r.stop_lat == null || r.stop_lng == null ? null : { lat: Number(r.stop_lat), lng: Number(r.stop_lng) },
+    arrivedAt: r.arrived_at ? new Date(String(r.arrived_at)).toISOString() : null,
+    departedAt: r.departed_at ? new Date(String(r.departed_at)).toISOString() : null,
+  }));
+}
+
+// Where the group is, worked out from the host's Arrived/Departed taps.
+//  done  = the group has left it (or moved on to a later stop)
+//  here  = the group is there now
+//  next  = the stop they are heading to
+//  later = further down the route
+export type StopState = "done" | "here" | "next" | "later";
+
+export function routeStates(stops: Pick<RouteStop, "arrivedAt" | "departedAt">[]): StopState[] {
+  let lastArrived = -1;
+  stops.forEach((s, i) => {
+    if (s.arrivedAt) lastArrived = i;
+  });
+  let nextTaken = false;
+  return stops.map((s, i) => {
+    if (s.departedAt || i < lastArrived) return "done";
+    if (s.arrivedAt) return "here";
+    if (!nextTaken && i > lastArrived) {
+      nextTaken = true;
+      return "next";
+    }
+    return "later";
+  });
+}
+
 // What a guest (no account) may see of a ride. No exact spot, no notes.
 export type PublicRide = Pick<Ride, "id" | "title" | "vehicle" | "startsAtUtc" | "timeZone" | "area" | "going"> & {
   organiserName: string;
@@ -184,6 +232,8 @@ export async function fetchPublicProfile(supabase: SupabaseClient, id: string): 
 
 // A finished ride from someone's history: name, date, vehicle type, role and rider count. No place.
 export type PastRide = {
+  key: string; // identifies the ride for hide/show (the ride's id, or a history row's id)
+  hidden: boolean; // hidden from the rider's profile (others never get these; the rider sees them flagged)
   title: string;
   vehicle: Vehicle;
   startedAtUtc: string;
@@ -197,6 +247,8 @@ export async function fetchPastRides(supabase: SupabaseClient, id: string): Prom
   const { data, error } = await supabase.rpc("profile_past_rides", { p_id: id });
   if (error) return [];
   return ((data ?? []) as Row[]).map((r) => ({
+    key: String(r.ride_key),
+    hidden: Boolean(r.hidden),
     title: String(r.title),
     vehicle: r.vehicle_type as Vehicle,
     startedAtUtc: new Date(String(r.started_at)).toISOString(),

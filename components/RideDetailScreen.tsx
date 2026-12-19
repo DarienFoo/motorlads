@@ -7,9 +7,10 @@ import { Avatar } from "@/components/Avatar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Icon, type IconName } from "@/components/Icon";
 import { PlaceMap } from "@/components/PlaceMap";
+import { RouteCard } from "@/components/RouteCard";
 import { createClient } from "@/lib/supabase/client";
 import { rideLink, shareLink } from "@/lib/share";
-import { dayLabel, formatRideTime, mapLinks, timeZoneCity, type Attendee, type RideDetail } from "@/lib/rides";
+import { dayLabel, formatRideTime, mapLinks, timeZoneCity, type Attendee, type RideDetail, type RouteStop } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 const vehicleLabel = { bike: t.ride.bikes, car: t.ride.cars, both: t.ride.both } as const;
@@ -33,10 +34,13 @@ function InfoRow({ icon, title, hint }: { icon: IconName; title: string; hint?: 
 export function RideDetailScreen({
   ride,
   attendees = [],
+  route = [],
   autoJoin = false,
 }: {
   ride: RideDetail;
   attendees?: Attendee[];
+  // Every stop in order. Names and points only for the organiser and riders who joined.
+  route?: RouteStop[];
   autoJoin?: boolean;
 }) {
   const router = useRouter();
@@ -49,6 +53,8 @@ export function RideDetailScreen({
   const inRide = ride.joined || ride.mine;
   const { time, period } = formatRideTime(ride);
   const links = ride.spot ? mapLinks(ride.spot, ride.placeName ?? ride.title) : null;
+  const routeVisible = inRide && route.length > 0 && route.every((s) => s.name && s.point);
+  const routePoints = routeVisible && route.length > 1 ? route.map((s) => s.point!) : undefined;
 
   async function run(fn: "join_ride" | "leave_ride" | "cancel_ride") {
     setBusy(true);
@@ -70,6 +76,19 @@ export function RideDetailScreen({
     setShareNote(res === "copied" ? t.share.copied : res === "failed" ? t.share.failed : null);
     if (res !== "shared") setTimeout(() => setShareNote(null), 3000);
   }
+
+  // While a ride with a route is under way, pick up the host's Arrived/Departed taps. A light refresh
+  // every 30 seconds, only while this screen is open and visible.
+  const hasRoute = routeVisible && route.length > 1;
+  useEffect(() => {
+    if (!hasRoute || ride.cancelled) return;
+    const start = new Date(ride.startsAtUtc).getTime();
+    const id = setInterval(() => {
+      const now = Date.now();
+      if (document.visibilityState === "visible" && now > start - 3 * 3600_000 && now < start + 12 * 3600_000) router.refresh();
+    }, 30_000);
+    return () => clearInterval(id);
+  }, [hasRoute, ride.cancelled, ride.startsAtUtc, router]);
 
   // Coming back from a shared link and signing in: join the ride for them, once.
   useEffect(() => {
@@ -109,7 +128,16 @@ export function RideDetailScreen({
           <PlaceMap
             point={ride.spot ?? { lat: ride.lat, lng: ride.lng }}
             exact={Boolean(ride.spot)}
-            label={ride.spot ? (ride.placeName ?? ride.title) : ride.area ? t.rideDetail.areaLabel(ride.area) : ride.title}
+            label={
+              routePoints
+                ? t.route.mapLabel
+                : ride.spot
+                  ? (ride.placeName ?? ride.title)
+                  : ride.area
+                    ? t.rideDetail.areaLabel(ride.area)
+                    : ride.title
+            }
+            route={routePoints}
           />
         </div>
         <div className="px-5 pb-6 pt-[18px]">
@@ -133,7 +161,17 @@ export function RideDetailScreen({
             {ride.title}
           </h2>
 
-          {links && (
+          {routeVisible && (
+            <RouteCard
+              rideId={ride.id}
+              timeZone={ride.timeZone}
+              startsAtUtc={ride.startsAtUtc}
+              route={route}
+              mine={ride.mine}
+              cancelled={ride.cancelled}
+            />
+          )}
+          {!routeVisible && links && (
             <div className="mt-4 rounded-[18px] bg-surface p-4 text-surface-fg">
               <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-surface-muted">{t.rideDetail.meetingSpot}</div>
               <b className="mt-1.5 block text-base">{ride.placeName}</b>
@@ -169,6 +207,9 @@ export function RideDetailScreen({
                 .join(" · ") || t.rideDetail.exactLater}
               hint={ride.area || ride.distanceKm != null ? t.rideDetail.exactLater : undefined}
             />
+          )}
+          {!inRide && route.length > 1 && (
+            <InfoRow icon="flag" title={t.route.stopsCount(route.length)} hint={t.route.joinToSee} />
           )}
           {ride.organiserId ? (
             <Link href={`/u/${ride.organiserId}`} className="mt-3.5 flex items-center gap-3 active:opacity-70">

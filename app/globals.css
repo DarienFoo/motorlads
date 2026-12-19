@@ -190,6 +190,22 @@ body {
   box-shadow: 0 0 0 14px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
+/* A numbered stop on a ride's route (organiser and joined riders only) */
+.route-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 3px solid var(--surface);
+  font: 800 12px/1 var(--font-inter), sans-serif;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
 }
