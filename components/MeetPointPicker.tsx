@@ -52,6 +52,10 @@ export function MeetPointPicker({
   // Where the map opens when the rider chose "on the map" or "my current location" (kept in memory only).
   const startRef = useRef<LatLng | null>(null);
   const [manual, setManual] = useState(false);
+  // The pin is locked once a spot is chosen: the map ignores touches (so the page scrolls normally and
+  // the spot can't be nudged by accident) until the rider taps "Adjust pin". Editing a ride starts locked.
+  const [locked, setLocked] = useState(Boolean(value));
+  const lockedRef = useRef(locked);
   const [manualName, setManualName] = useState("");
   const [bias, setBias] = useState<LatLng>(DEFAULT_CENTER);
   const authFailed = useMapsAuthFailed();
@@ -71,7 +75,8 @@ export function MeetPointPicker({
   useEffect(() => {
     onChangeRef.current = onChange;
     valueRef.current = value;
-  }, [onChange, value]);
+    lockedRef.current = locked;
+  }, [onChange, value, locked]);
 
   // Centre searches and the empty map on the rider if location is already allowed.
   useEffect(() => {
@@ -100,7 +105,8 @@ export function MeetPointPicker({
         // The pin is fixed in the middle; the rider moves the map under it.
         m.addListener("idle", () => {
           const c = m.getCenter();
-          if (!c) return;
+          // While locked the spot never changes, whatever the map does (resize, zoom, re-centre).
+          if (!c || lockedRef.current) return;
           const p = placeRef.current;
           onChangeRef.current({
             lat: c.lat(),
@@ -123,6 +129,10 @@ export function MeetPointPicker({
   useEffect(() => {
     map?.setOptions({ styles: theme === "dark" ? DARK_MAP_STYLE : [] });
   }, [map, theme]);
+
+  useEffect(() => {
+    map?.setOptions({ gestureHandling: locked ? "none" : "greedy", zoomControl: !locked });
+  }, [map, locked]);
 
   // Search as the rider types (a short pause between keystrokes keeps usage low).
   const searchable = googleMapsConfigured && query.trim().length >= 2;
@@ -196,6 +206,8 @@ export function MeetPointPicker({
     };
     valueRef.current = next;
     onChange(next);
+    lockedRef.current = true;
+    setLocked(true);
     if (map) {
       map.setCenter({ lat: next.lat, lng: next.lng });
       map.setZoom(17);
@@ -207,6 +219,7 @@ export function MeetPointPicker({
     placeRef.current = { placeId: null, name: "", address: null, area: null };
     setManual(true);
     setManualName("");
+    setLocked(false); // the rider still has to put the pin on the spot
     // With a known position the spot is set straight away; the rider can still drag the map.
     onChange(
       center ? { lat: center.lat, lng: center.lng, placeName: "", placeAddress: null, placeId: null, area: null } : null,
@@ -232,6 +245,7 @@ export function MeetPointPicker({
     placeRef.current = { placeId: null, name: "", address: null, area: null };
     setManual(false);
     setMap(null);
+    setLocked(false);
     onChange(null);
   }
 
@@ -329,20 +343,44 @@ export function MeetPointPicker({
               </span>
             </>
           )}
-          <p className="mt-2 text-[13px] text-surface-muted">{t.createRide.pinHint}</p>
+          <p className="mt-2 text-[13px] text-surface-muted">{locked ? t.createRide.pinLockedHint : t.createRide.pinHint}</p>
           <div className="relative mt-2 h-[220px] overflow-hidden rounded-[14px]">
             <div ref={box} role="region" aria-label={label} className="absolute inset-0" />
             <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full text-accent drop-shadow">
               <Icon name="pin" size={40} />
             </div>
+            {/* While locked this sits over the map so touches never reach it and the page scrolls normally. */}
+            {locked && <div aria-hidden data-testid="pin-lock" className="absolute inset-0" />}
           </div>
-          <button
-            type="button"
-            onClick={clear}
-            className="mt-2.5 inline-flex min-h-10 items-center rounded-full border-[1.5px] border-line px-3 text-[13px] font-semibold"
-          >
-            {t.createRide.change}
-          </button>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {locked ? (
+              <button
+                type="button"
+                onClick={() => setLocked(false)}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] border-line px-3.5 text-[13px] font-semibold"
+              >
+                <Icon name="lock" size={15} />
+                {t.createRide.adjustPin}
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!value}
+                onClick={() => setLocked(true)}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[13px] font-bold text-on-accent disabled:opacity-60"
+              >
+                <Icon name="check" size={15} strokeWidth={3} />
+                {t.createRide.lockPin}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={clear}
+              className="inline-flex min-h-10 items-center rounded-full border-[1.5px] border-line px-3 text-[13px] font-semibold"
+            >
+              {t.createRide.change}
+            </button>
+          </div>
         </>
       )}
       {error && <p className="mt-2 text-[13px] font-semibold text-danger">{t.createRide.meetError}</p>}
