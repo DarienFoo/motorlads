@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cache } from "react";
 import { PublicProfileScreen } from "@/components/PublicProfileScreen";
 import { Wordmark } from "@/components/Wordmark";
+import { fetchFriendStatus } from "@/lib/social";
 import { fetchPastRides, fetchProfileRides, fetchPublicProfile } from "@/lib/rides";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
@@ -41,10 +42,10 @@ export default async function SharedProfilePage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
   const me = data?.claims?.sub ?? null;
-  const [rides, pastRides] = me
-    ? await Promise.all([fetchProfileRides(supabase, id), fetchPastRides(supabase, id)])
-    : [[], []];
+  const [rides, pastRides, friendStatus] = me
+    ? await Promise.all([fetchProfileRides(supabase, id), fetchPastRides(supabase, id), fetchFriendStatus(supabase, id)])
+    : [[], [], "none" as const];
   return (
-    <PublicProfileScreen userId={id} profile={profile} signedIn={Boolean(me)} isMe={me === id} rides={rides} pastRides={pastRides} />
+    <PublicProfileScreen userId={id} profile={profile} signedIn={Boolean(me)} isMe={me === id} rides={rides} pastRides={pastRides} friendStatus={friendStatus} />
   );
 }

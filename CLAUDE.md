@@ -120,10 +120,11 @@ We store where rides meet, never where people are.
 Auth, profiles, rides (scheduled + now), RSVP, share link with guest RSVP,
 saved routes / copy-a-past-ride, report/block, manually added events,
 daily activity tracking (activity_days, for DAU/MAU).
+Added 19 Dec (darien): friends, Convoys (groups) and text chat between friends and inside Convoys.
 ## Out of scope for now
 Ride tracking / live location (later: only between ride start and end, ideally
 Supabase Realtime broadcast so positions are never written to a table), photo frames,
-push notifications, countdown timers, chat, Facebook scraping, payments, business accounts,
+push notifications, countdown timers, Facebook scraping, payments, business accounts,
 featured/sponsored placements, affiliates, news/media.
 
 ## Build order
@@ -167,5 +168,5 @@ featured/sponsored placements, affiliates, news/media.
   The host taps Arrived/Departed per stop (ride_stop_status(), from 3h before the start to 24h after); it's a button, no position is read. A ride
   counts as completed (past rides, hosted/joined totals, later badges) only once the host has checked in (ride_checked_in()), so no-show rides never
   enter history. Riders can hide single past rides from their profile (hidden_past_rides, set_past_ride_hidden(); swipe, long-press or the dots).
-- Next: report/block, activity_days, events. Queued after that (darien, 19 Dec): friends, direct messages and "Convoys" (groups, the name darien chose).
-  Chat is still out of scope until then; report/block ships with or before messaging.
+- Report/block and friends (0011_report_block_friends.sql): reports (user, ride; message and convoy types added with chat/Convoys), blocks (two-way: hides profiles, rides, attendee lists, ends friendship, blocks join), friendships (pending/accepted; mutual requests auto-accept; 20 requests and 20 reports per day). Social tab with Requests/Friends/Sent and a badge; profile bottom bar Add friend + More menu (Remove, Report, Block); Settings > Blocked riders; "Report this ride". All writes via security definer functions.
+- Next: Convoys (invite-link groups with owner/admin/member and Convoy-only rides), then chat (text only, 1,000 chars, DMs between friends and Convoy chats, 90-day retention, in-app unread counts only; report message). After that: onboarding UI with iPhone/Android install tips, notifications, activity_days, events.
