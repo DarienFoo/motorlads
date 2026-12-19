@@ -7,6 +7,7 @@ import { Avatar } from "@/components/Avatar";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Icon, type IconName } from "@/components/Icon";
 import { PlaceMap } from "@/components/PlaceMap";
+import { ReportSheet } from "@/components/ReportSheet";
 import { RouteCard } from "@/components/RouteCard";
 import { createClient } from "@/lib/supabase/client";
 import { rideLink, shareLink } from "@/lib/share";
@@ -48,6 +49,7 @@ export function RideDetailScreen({
   const [error, setError] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
   const autoJoined = useRef(false);
 
   const inRide = ride.joined || ride.mine;
@@ -302,6 +304,15 @@ export function RideDetailScreen({
               {shareNote}
             </p>
           )}
+          {!ride.mine && (
+            <button
+              type="button"
+              onClick={() => setReporting(true)}
+              className="mt-5 flex min-h-11 items-center text-[13px] font-semibold text-muted underline underline-offset-[3px]"
+            >
+              {t.rideDetail.reportRide}
+            </button>
+          )}
         </div>
       </div>
 
@@ -327,6 +338,8 @@ export function RideDetailScreen({
           )}
         </div>
       )}
+
+      {reporting && <ReportSheet type="ride" id={ride.id} title={t.report.rideTitle} onClose={() => setReporting(false)} />}
 
       {confirmCancel && (
         <ConfirmDialog

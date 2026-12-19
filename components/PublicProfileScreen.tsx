@@ -2,11 +2,13 @@ import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { BackButton } from "@/components/BackButton";
 import { Icon } from "@/components/Icon";
+import { ProfileActions } from "@/components/ProfileActions";
 import { PastRidesList } from "@/components/PastRidesList";
 import { JoinMotorladsButton } from "@/components/JoinMotorladsButton";
 import { ProfileShareButton } from "@/components/ProfileShareButton";
 import { Wordmark } from "@/components/Wordmark";
 import { COVER_COLORS } from "@/lib/profile-style";
+import type { FriendStatus } from "@/lib/social";
 import { dayLabel, formatRideTime, type PastRide, type ProfileRide, type PublicProfile } from "@/lib/rides";
 import { vehicleLabel } from "@/lib/vehicles";
 import { t } from "@/lib/i18n";
@@ -38,6 +40,7 @@ export function PublicProfileScreen({
   isMe,
   rides,
   pastRides,
+  friendStatus = "none",
 }: {
   userId: string;
   profile: PublicProfile;
@@ -45,6 +48,7 @@ export function PublicProfileScreen({
   isMe: boolean;
   rides: ProfileRide[];
   pastRides: PastRide[];
+  friendStatus?: FriendStatus;
 }) {
   const sinceDate = new Date(profile.memberSince);
   const since = new Intl.DateTimeFormat("en", { month: "short", year: "2-digit", timeZone: "UTC" }).format(sinceDate);
@@ -204,7 +208,9 @@ export function PublicProfileScreen({
           >
             {t.publicProfile.editMine}
           </Link>
-        ) : signedIn ? null : (
+        ) : signedIn ? (
+          <ProfileActions userId={userId} name={profile.name} status={friendStatus} />
+        ) : (
           <JoinMotorladsButton />
         )}
       </div>

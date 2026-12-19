@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AccountActions } from "@/components/AccountActions";
+import { BlockedList } from "@/components/BlockedList";
 import { Icon } from "@/components/Icon";
 import { ListRow } from "@/components/ListRow";
 import { ThemeChoice } from "@/components/ThemeChoice";
 import { VehicleChoice } from "@/components/VehicleChoice";
+import { fetchBlocked } from "@/lib/social";
 import { getSession } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
 
 const label = "mb-2 mt-1 text-xs font-bold uppercase tracking-[0.06em] text-muted";
@@ -13,6 +16,7 @@ const label = "mb-2 mt-1 text-xs font-bold uppercase tracking-[0.06em] text-mute
 export default async function SettingsPage() {
   const session = await getSession();
   if (!session) redirect("/sign-in");
+  const blocked = await fetchBlocked(await createClient());
 
   return (
     <main className="flex h-dvh flex-col bg-bg text-fg">
@@ -41,6 +45,10 @@ export default async function SettingsPage() {
             </div>
           </>
         )}
+        <h2 className={label}>{t.blocked.title}</h2>
+        <div className="mb-4">
+          <BlockedList initial={blocked} />
+        </div>
         <ListRow title={t.settings.language} hint={t.settings.english} />
         <ListRow title={t.settings.about} hint={t.settings.version} />
         <AccountActions />
