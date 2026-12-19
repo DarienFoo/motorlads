@@ -33,10 +33,14 @@ export function MeetPointPicker({
   value,
   onChange,
   error,
+  label = t.createRide.meetPoint,
+  idPrefix = "meet",
 }: {
   value: MeetPoint | null;
   onChange: (v: MeetPoint | null) => void;
   error: boolean;
+  label?: string;
+  idPrefix?: string;
 }) {
   const theme = useTheme();
   const [query, setQuery] = useState("");
@@ -248,11 +252,11 @@ export function MeetPointPicker({
     <div>
       {!showMap && (
         <>
-          <label htmlFor="meet-search" className="block text-[11px] font-bold uppercase tracking-[0.06em] text-surface-muted">
-            {t.createRide.meetPoint}
+          <label htmlFor={`${idPrefix}-search`} className="block text-[11px] font-bold uppercase tracking-[0.06em] text-surface-muted">
+            {label}
           </label>
           <input
-            id="meet-search"
+            id={`${idPrefix}-search`}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.createRide.searchPlace}
@@ -307,7 +311,7 @@ export function MeetPointPicker({
 
       {showMap && (
         <>
-          <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-surface-muted">{t.createRide.meetPoint}</div>
+          <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-surface-muted">{label}</div>
           {manual ? (
             <input
               aria-label={t.createRide.placeName}
@@ -327,7 +331,7 @@ export function MeetPointPicker({
           )}
           <p className="mt-2 text-[13px] text-surface-muted">{t.createRide.pinHint}</p>
           <div className="relative mt-2 h-[220px] overflow-hidden rounded-[14px]">
-            <div ref={box} role="region" aria-label={t.createRide.meetPoint} className="absolute inset-0" />
+            <div ref={box} role="region" aria-label={label} className="absolute inset-0" />
             <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-full text-accent drop-shadow">
               <Icon name="pin" size={40} />
             </div>

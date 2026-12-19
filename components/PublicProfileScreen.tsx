@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/Avatar";
 import { BackButton } from "@/components/BackButton";
 import { Icon } from "@/components/Icon";
+import { PastRidesList } from "@/components/PastRidesList";
 import { JoinMotorladsButton } from "@/components/JoinMotorladsButton";
 import { ProfileShareButton } from "@/components/ProfileShareButton";
 import { Wordmark } from "@/components/Wordmark";
@@ -53,11 +54,6 @@ export function PublicProfileScreen({
   const showCounts = profile.ridesHosted != null && profile.ridesJoined != null;
   const brandNew =
     !profile.bio && profile.tags.length === 0 && profile.garage.length === 0 && (profile.ridesHosted ?? 0) + (profile.ridesJoined ?? 0) === 0;
-  const dateFmt = (iso: string) => ({
-    day: new Intl.DateTimeFormat("en", { day: "2-digit", timeZone: "UTC" }).format(new Date(iso)),
-    month: new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" }).format(new Date(iso)).toUpperCase(),
-    weekday: new Intl.DateTimeFormat("en", { weekday: "short", timeZone: "UTC" }).format(new Date(iso)),
-  });
 
   return (
     <main className="flex h-dvh flex-col bg-bg text-fg">
@@ -186,28 +182,7 @@ export function PublicProfileScreen({
           {signedIn ? (
             pastRides.length > 0 ? (
               <>
-                <div className="flex flex-col gap-2.5">
-                  {pastRides.map((r, i) => {
-                    const d = dateFmt(r.startedAtUtc);
-                    return (
-                      <div key={`${r.title}-${r.startedAtUtc}-${i}`} className={rowBase}>
-                        <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-[14px] bg-accent text-[11px] font-bold leading-[14px] text-on-accent">
-                          <span className="font-display text-base">{d.day}</span>
-                          {d.month}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-[15px] font-bold">{r.title}</div>
-                          <div className="mt-0.5 truncate text-[13px] text-surface-muted">
-                            {[d.weekday, rideLabel[r.vehicle], t.publicProfile.pastRiders(r.riders)].join(" · ")}
-                          </div>
-                        </div>
-                        <span className="rounded-[10px] bg-bg/10 px-2 py-1 text-xs font-bold">
-                          {r.role === "hosted" ? t.publicProfile.pastHosted : t.publicProfile.pastJoined}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+                <PastRidesList rides={pastRides} isMe={isMe} />
                 <p className="mt-3 text-center text-xs text-muted">{t.publicProfile.pastNote}</p>
               </>
             ) : (

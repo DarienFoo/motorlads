@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { RideDetailScreen } from "@/components/RideDetailScreen";
-import { fetchAttendees, fetchRide } from "@/lib/rides";
+import { fetchAttendees, fetchRide, fetchRoute } from "@/lib/rides";
 import { getSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { t } from "@/lib/i18n";
@@ -31,6 +31,7 @@ export default async function RidePage({
     );
   }
   // The list of who is going is only for the organiser and riders who joined.
-  const attendees = ride.mine || ride.joined ? await fetchAttendees(supabase, id) : [];
-  return <RideDetailScreen ride={ride} attendees={attendees} autoJoin={join === "1"} />;
+  const inRide = ride.mine || ride.joined;
+  const [attendees, route] = await Promise.all([inRide ? fetchAttendees(supabase, id) : [], fetchRoute(supabase, id)]);
+  return <RideDetailScreen ride={ride} attendees={attendees} route={route} autoJoin={join === "1"} />;
 }
