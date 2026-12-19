@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Cover } from "@/lib/profile-style";
 import type { GarageVehicle } from "@/lib/vehicles";
 
 export type Vehicle = "bike" | "car" | "both";
@@ -145,6 +146,13 @@ export type PublicProfile = {
   memberSince: string; // UTC timestamp
   avatarPath: string | null;
   garage: GarageVehicle[];
+  cover: Cover;
+  tags: string[];
+  showPast: boolean;
+  showGarage: boolean;
+  // null when the rider hid their past rides
+  ridesHosted: number | null;
+  ridesJoined: number | null;
 };
 
 export async function fetchPublicProfile(supabase: SupabaseClient, id: string): Promise<PublicProfile | null> {
@@ -163,8 +171,38 @@ export async function fetchPublicProfile(supabase: SupabaseClient, id: string): 
       kind: g.kind === "car" ? "car" : "bike",
       brand: String(g.brand ?? ""),
       model: String(g.model ?? ""),
+      main: g.main === true,
     })),
+    cover: r.cover === "charcoal" || r.cover === "offwhite" ? r.cover : "orange",
+    tags: Array.isArray(r.style_tags) ? (r.style_tags as string[]) : [],
+    showPast: r.show_past_rides !== false,
+    showGarage: r.show_garage !== false,
+    ridesHosted: r.rides_hosted == null ? null : Number(r.rides_hosted),
+    ridesJoined: r.rides_joined == null ? null : Number(r.rides_joined),
   };
+}
+
+// A finished ride from someone's history: name, date, vehicle type, role and rider count. No place.
+export type PastRide = {
+  title: string;
+  vehicle: Vehicle;
+  startedAtUtc: string;
+  role: "hosted" | "joined";
+  riders: number;
+};
+
+// Signed-in riders only; empty when the rider hid their past rides.
+export async function fetchPastRides(supabase: SupabaseClient, id: string): Promise<PastRide[]> {
+  if (!UUID.test(id)) return [];
+  const { data, error } = await supabase.rpc("profile_past_rides", { p_id: id });
+  if (error) return [];
+  return ((data ?? []) as Row[]).map((r) => ({
+    title: String(r.title),
+    vehicle: r.vehicle_type as Vehicle,
+    startedAtUtc: new Date(String(r.started_at)).toISOString(),
+    role: r.role === "joined" ? "joined" : "hosted",
+    riders: Number(r.riders),
+  }));
 }
 
 // A rider's upcoming public rides (signed-in riders only; empty for guests).

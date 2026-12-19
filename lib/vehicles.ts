@@ -13,7 +13,7 @@ export const CAR_BRANDS = [
 ] as const;
 
 export type GarageKind = "bike" | "car";
-export type GarageVehicle = { kind: GarageKind; brand: string; model: string };
+export type GarageVehicle = { kind: GarageKind; brand: string; model: string; main?: boolean };
 export const MAX_GARAGE = 6;
 
 export function brandsFor(kind: GarageKind): readonly string[] {

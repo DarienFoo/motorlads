@@ -8,6 +8,7 @@ import { Icon } from "@/components/Icon";
 import { removePhoto, replacePhoto } from "@/lib/avatar";
 import type { PublicProfile } from "@/lib/rides";
 import { createClient } from "@/lib/supabase/client";
+import { COVERS, COVER_COLORS, MAX_TAGS, STYLE_TAGS, type Cover } from "@/lib/profile-style";
 import { brandsFor, MAX_GARAGE, vehicleLabel, type GarageKind, type GarageVehicle } from "@/lib/vehicles";
 import { t } from "@/lib/i18n";
 
@@ -31,6 +32,10 @@ export function EditProfileForm({ userId, profile }: { userId: string; profile: 
   const [bio, setBio] = useState(profile.bio ?? "");
   const [ride, setRide] = useState<Ride | null>(profile.vehicle);
   const [garage, setGarage] = useState<GarageVehicle[]>(profile.garage);
+  const [cover, setCover] = useState<Cover>(profile.cover);
+  const [tags, setTags] = useState<string[]>(profile.tags);
+  const [showPast, setShowPast] = useState(profile.showPast);
+  const [showGarage, setShowGarage] = useState(profile.showGarage);
   const [photo, setPhoto] = useState<string | null>(profile.avatarPath);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoFailed, setPhotoFailed] = useState(false);
@@ -99,6 +104,10 @@ export function EditProfileForm({ userId, profile }: { userId: string; profile: 
       p_bio: bio.trim() || null,
       p_vehicle: ride,
       p_garage: list,
+      p_cover: cover,
+      p_tags: tags,
+      p_show_past: showPast,
+      p_show_garage: showGarage,
     });
     if (error) {
       console.error("update_profile failed", error);
@@ -195,14 +204,100 @@ export function EditProfileForm({ userId, profile }: { userId: string; profile: 
           ))}
         </div>
 
+        <span className={label}>{t.profileStyle.cover}</span>
+        <div role="group" aria-label={t.profileStyle.cover} className="flex gap-3">
+          {COVERS.map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={cover === c}
+              onClick={() => setCover(c)}
+              className="flex-1 text-center"
+            >
+              <span
+                className={`relative block h-16 overflow-hidden rounded-2xl border-[1.5px] border-line ${
+                  cover === c ? "outline outline-[3px] outline-offset-[3px] outline-accent" : ""
+                }`}
+                style={{ background: COVER_COLORS[c].bg }}
+              >
+                <svg width="100%" height="64" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M-5 50 C 20 15, 40 60, 60 30 S 90 10, 105 25" stroke={COVER_COLORS[c].line} strokeWidth="2.5" fill="none" />
+                </svg>
+              </span>
+              <span className={`mt-2 block text-[13px] ${cover === c ? "font-bold" : "font-semibold"}`}>
+                {t.profileStyle.coverNames[c]}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <span className={label}>
+          {t.profileStyle.tags} <span className="font-normal normal-case tracking-normal">· {t.profileStyle.tagsHint}</span>
+        </span>
+        <div role="group" aria-label={t.profileStyle.tags} className="flex flex-wrap gap-2">
+          {STYLE_TAGS.map((tag) => {
+            const on = tags.includes(tag);
+            const locked = !on && tags.length >= MAX_TAGS;
+            return (
+              <button
+                key={tag}
+                type="button"
+                aria-pressed={on}
+                disabled={locked}
+                onClick={() => setTags((cur) => (on ? cur.filter((x) => x !== tag) : [...cur, tag]))}
+                className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold disabled:opacity-40 ${
+                  on ? "bg-accent text-on-accent" : "bg-surface text-surface-fg"
+                }`}
+              >
+                {t.profileStyle.tagNames[tag]}
+                {on && <Icon name="check" size={14} strokeWidth={3} />}
+              </button>
+            );
+          })}
+        </div>
+
+        <span className={label}>{t.profileStyle.privacy}</span>
+        {(
+          [
+            [t.profileStyle.showPast, t.profileStyle.showPastHint, showPast, setShowPast],
+            [t.profileStyle.showGarage, null, showGarage, setShowGarage],
+          ] as const
+        ).map(([title, hint, on, set]) => (
+          <button
+            key={title}
+            type="button"
+            role="switch"
+            aria-checked={on}
+            onClick={() => set(!on)}
+            className="mb-2 flex min-h-[60px] w-full items-center gap-3 rounded-2xl bg-surface px-4 py-3 text-left text-surface-fg"
+          >
+            <span className="flex-1">
+              <span className="block font-semibold">{title}</span>
+              {hint && <span className="block text-[13px] leading-[18px] text-surface-muted">{hint}</span>}
+            </span>
+            <span aria-hidden className={`relative h-7 w-12 shrink-0 rounded-full ${on ? "bg-accent" : "bg-line"}`}>
+              <span className={`absolute top-[3px] h-[22px] w-[22px] rounded-full bg-on-accent ${on ? "right-[3px]" : "left-[3px]"}`} />
+            </span>
+          </button>
+        ))}
+
         <span className={label}>{t.editProfile.garage}</span>
-        <p className="-mt-1 mb-2 text-[13px] leading-[19px] text-muted">{t.editProfile.garageHint}</p>
+        <p className="-mt-1 mb-2 text-[13px] leading-[19px] text-muted">{t.editProfile.garageHint} {t.profileStyle.mainHint}</p>
         {garage.length > 0 && (
           <ul className="mb-3 flex flex-col gap-1.5">
             {garage.map((v, i) => (
               <li key={`${v.brand}-${v.model}-${i}`} className="flex items-center gap-3 rounded-[14px] bg-surface px-3.5 py-2.5 text-surface-fg">
                 <Icon name={v.kind === "car" ? "car" : "bike"} size={20} />
                 <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{vehicleLabel(v)}</span>
+                <button
+                  type="button"
+                  aria-pressed={Boolean(v.main)}
+                  aria-label={v.main ? t.profileStyle.isMain(vehicleLabel(v)) : t.profileStyle.makeMain(vehicleLabel(v))}
+                  onClick={() => setGarage((g) => g.map((x, j) => ({ ...x, main: j === i ? !x.main : false })))}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full active:scale-95 ${v.main ? "bg-accent text-on-accent" : "text-surface-muted"}`}
+                >
+                  <Icon name="star" size={20} />
+                </button>
                 <button
                   type="button"
                   aria-label={t.editProfile.remove(vehicleLabel(v))}
