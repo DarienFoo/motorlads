@@ -6,6 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: t.appName,
     short_name: t.appName,
     description: t.appDescription,
+    // A fixed identity for the installed app (same as the start page, so existing installs are unaffected).
+    id: "/",
     start_url: "/",
     scope: "/",
     display: "standalone",
