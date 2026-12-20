@@ -66,6 +66,7 @@ const paths = {
       <path d="M8 11V8a4 4 0 018 0v3" />
     </>
   ),
+  chat: <path d="M4 5h16v11H9l-5 4z" />,
   group: (
     <>
       <circle cx="9" cy="8" r="3.5" />

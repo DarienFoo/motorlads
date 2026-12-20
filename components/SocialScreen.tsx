@@ -1,22 +1,28 @@
 "use client";
 
 import { useState } from "react";
+import { ChatsList } from "@/components/ChatsList";
 import { ConvoysList } from "@/components/ConvoysList";
 import { FriendsScreen } from "@/components/FriendsScreen";
+import type { ChatRow } from "@/lib/chat";
 import type { ConvoyRow } from "@/lib/convoys";
 import type { FriendRow } from "@/lib/social";
 import { t } from "@/lib/i18n";
 
-type Tab = "friends" | "convoys";
+type Tab = "chats" | "friends" | "convoys";
 
-// The Social tab: Friends and Convoys (chats join in a later build).
+// The Social tab: Chats, Friends and Convoys.
 export function SocialScreen({
+  chats,
+  chatsFailed,
   friends,
   friendsFailed,
   convoys,
   convoysFailed,
   initialTab,
 }: {
+  chats: ChatRow[];
+  chatsFailed: boolean;
   friends: FriendRow[];
   friendsFailed: boolean;
   convoys: ConvoyRow[];
@@ -25,6 +31,7 @@ export function SocialScreen({
 }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const tabs: { key: Tab; label: string }[] = [
+    { key: "chats", label: t.social.tabChats },
     { key: "friends", label: t.social.tabFriends },
     { key: "convoys", label: t.social.tabConvoys },
   ];
@@ -48,7 +55,9 @@ export function SocialScreen({
         ))}
       </div>
       <div className="mt-3">
-        {tab === "friends" ? (
+        {tab === "chats" ? (
+          <ChatsList rows={chats} failed={chatsFailed} />
+        ) : tab === "friends" ? (
           <FriendsScreen rows={friends} failed={friendsFailed} />
         ) : (
           <ConvoysList rows={convoys} failed={convoysFailed} />
