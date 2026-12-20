@@ -8,6 +8,7 @@ import { ReportSheet } from "@/components/ReportSheet";
 import { Sheet } from "@/components/Sheet";
 import { CHATS_CHANGED, fetchMessages, type ChatInfo, type ChatMessage } from "@/lib/chat";
 import { dayLabel, fetchRides, formatRideTime, type Ride } from "@/lib/rides";
+import { notifyPush } from "@/lib/push-client";
 import { createClient } from "@/lib/supabase/client";
 import { t } from "@/lib/i18n";
 
@@ -127,7 +128,7 @@ export function ChatThread({ chat, initial }: { chat: ChatInfo; initial: ChatMes
   async function send(body: string, rideId?: string) {
     setBusy(true);
     setError(null);
-    const { error: err } = await createClient().rpc("send_message", {
+    const { data: sentId, error: err } = await createClient().rpc("send_message", {
       p_id: chat.id,
       p_body: body,
       p_ride_id: rideId ?? null,
@@ -144,6 +145,7 @@ export function ChatThread({ chat, initial }: { chat: ChatInfo; initial: ChatMes
       );
       return false;
     }
+    if (typeof sentId === "string") notifyPush("message", sentId);
     stick.current = true;
     await refresh();
     window.dispatchEvent(new Event(CHATS_CHANGED));

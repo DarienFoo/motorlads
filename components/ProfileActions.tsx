@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { ReportSheet } from "@/components/ReportSheet";
 import { Sheet } from "@/components/Sheet";
 import { openChat } from "@/lib/chat";
+import { notifyPush } from "@/lib/push-client";
 import { createClient } from "@/lib/supabase/client";
 import { FRIENDS_CHANGED, type FriendStatus } from "@/lib/social";
 import { t } from "@/lib/i18n";
@@ -29,13 +30,16 @@ export function ProfileActions({ userId, name, status }: { userId: string; name:
   async function call(fn: string, args: Record<string, unknown>) {
     setBusy(true);
     setError(null);
-    const { error: err } = await createClient().rpc(fn, args);
+    const { data, error: err } = await createClient().rpc(fn, args);
     setBusy(false);
     if (err) {
       console.error(fn, err);
       setError(err.code === "54000" ? t.friend.tooMany : `${t.friend.failed} (${err.code || err.message})`);
       return false;
     }
+    // Tell the other person (a new request, or it turned into a friendship).
+    if (fn === "request_friend") notifyPush(data === "friends" ? "friend_accepted" : "friend_request", userId);
+    if (fn === "respond_friend" && args.p_accept === true) notifyPush("friend_accepted", userId);
     router.refresh();
     window.dispatchEvent(new Event(FRIENDS_CHANGED));
     return true;

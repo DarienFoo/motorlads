@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { MeetPointPicker, type MeetPoint } from "@/components/MeetPointPicker";
 import { RouteStopsEditor } from "@/components/RouteStopsEditor";
+import { notifyPush } from "@/lib/push-client";
 import { createClient } from "@/lib/supabase/client";
 import type { RideDetail, Vehicle, Visibility } from "@/lib/rides";
 import { t } from "@/lib/i18n";
@@ -113,6 +114,7 @@ export function CreateRideForm({
   // What the server has for the stops, so they are only re-saved when they changed (saving resets
   // the host's Arrived/Departed ticks).
   const [savedJson, setSavedJson] = useState(() => stopsJson(savedStops));
+  const [initialStops] = useState(() => stopsJson(savedStops));
   // Set once the ride exists, so pressing save again after a stops error updates it instead of making a second ride.
   const [rideId, setRideId] = useState<string | null>(edit?.id ?? null);
   const [now, setNow] = useState(() => new Date());
@@ -197,6 +199,18 @@ export function CreateRideForm({
         return;
       }
       setSavedJson(wanted);
+    }
+    // Tell the people involved: a new Convoy ride goes to the Convoy; an edit that moved the time, the
+    // meeting spot or the route goes to the riders who joined.
+    if (!edit && audience === "convoy") notifyPush("convoy_ride", id);
+    if (edit) {
+      const moved =
+        !edit.spot ||
+        Math.abs(edit.spot.lat - point.lat) > 0.00005 ||
+        Math.abs(edit.spot.lng - point.lng) > 0.00005 ||
+        !unchangedTime ||
+        wanted !== initialStops;
+      if (moved) notifyPush("ride_updated", id);
     }
     router.replace(`/rides/${id}`);
     router.refresh();

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { Icon } from "@/components/Icon";
 import { openChat } from "@/lib/chat";
+import { notifyPush } from "@/lib/push-client";
 import { createClient } from "@/lib/supabase/client";
 import { FRIENDS_CHANGED, type FriendRow } from "@/lib/social";
 import { t } from "@/lib/i18n";
@@ -33,6 +34,7 @@ export function FriendsScreen({ rows, failed }: { rows: FriendRow[]; failed: boo
       setError(`${t.social.failed} (${err.code || err.message})`);
       return;
     }
+    if (fn === "respond_friend" && accept === true) notifyPush("friend_accepted", id);
     router.refresh();
     window.dispatchEvent(new Event(FRIENDS_CHANGED));
   }
