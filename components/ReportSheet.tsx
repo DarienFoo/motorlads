@@ -13,7 +13,7 @@ export function ReportSheet({
   title,
   onClose,
 }: {
-  type: "user" | "ride";
+  type: "user" | "ride" | "convoy";
   id: string;
   title: string;
   onClose: () => void;

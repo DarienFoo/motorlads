@@ -19,9 +19,12 @@ const quick = [
 
 type When = (typeof quick)[number]["key"] | "custom";
 
-const visibilities: { value: Visibility; label: string; hint: string }[] = [
+type Audience = Visibility | "convoy";
+
+const visibilities: { value: Audience; label: string; hint: string }[] = [
   { value: "public", label: t.createRide.public, hint: t.createRide.publicHint },
   { value: "private", label: t.createRide.private, hint: t.createRide.privateHint },
+  { value: "convoy", label: t.createRide.convoy, hint: t.createRide.convoyHint },
 ];
 
 const vehicles: { value: Vehicle; label: string }[] = [
@@ -72,9 +75,14 @@ export function CreateRideForm({
   defaultVehicle,
   edit,
   stops: savedStops = [],
+  convoys = [],
+  defaultConvoyId,
 }: {
   defaultVehicle: Vehicle;
   edit?: RideDetail;
+  // The Convoys this rider is in (new rides only), and one to start with (from a Convoy page).
+  convoys?: { id: string; name: string }[];
+  defaultConvoyId?: string;
   // When editing: the stops after the meetup, as saved.
   stops?: MeetPoint[];
 }) {
@@ -95,7 +103,11 @@ export function CreateRideForm({
       : null,
   );
   const [vehicle, setVehicle] = useState<Vehicle>(edit?.vehicle ?? defaultVehicle);
-  const [visibility, setVisibility] = useState<Visibility>(edit?.visibility ?? "public");
+  const startConvoy = convoys.find((c) => c.id === defaultConvoyId)?.id ?? null;
+  const [audience, setAudience] = useState<Audience>(edit?.visibility ?? (startConvoy ? "convoy" : "public"));
+  const [convoyId, setConvoyId] = useState<string | null>(startConvoy ?? convoys[0]?.id ?? null);
+  // A ride that belongs to a Convoy stays a Convoy ride: who can see it isn't editable.
+  const convoyLocked = Boolean(edit?.convoyId);
   const [notes, setNotes] = useState(edit?.notes ?? "");
   const [stops, setStops] = useState<MeetPoint[]>(savedStops);
   // What the server has for the stops, so they are only re-saved when they changed (saving resets
@@ -158,11 +170,11 @@ export function CreateRideForm({
       p_area_label: point.area,
       p_notes: notes.trim() || null,
       p_place_id: point.placeId,
-      p_visibility: visibility,
+      p_visibility: audience === "convoy" ? "private" : audience,
     };
     const { data, error } = rideId
       ? await createClient().rpc("update_ride", { p_id: rideId, ...fields })
-      : await createClient().rpc("create_ride", fields);
+      : await createClient().rpc("create_ride", { ...fields, p_convoy_id: audience === "convoy" ? convoyId : null });
     const id = rideId ?? (data as string | null);
     if (error || !id) {
       console.error(rideId ? "update_ride failed" : "create_ride failed", error);
@@ -282,25 +294,58 @@ export function CreateRideForm({
         </div>
 
         <div className="mb-2 mt-1.5 text-xs font-bold uppercase tracking-[0.06em] text-muted">{t.createRide.visibility}</div>
-        <div role="group" aria-label={t.createRide.visibility} className="flex gap-1 rounded-[14px] bg-surface p-1">
-          {visibilities.map((v) => (
-            <button
-              key={v.value}
-              type="button"
-              aria-pressed={visibility === v.value}
-              onClick={() => setVisibility(v.value)}
-              className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] text-sm font-bold ${
-                visibility === v.value ? "bg-accent text-on-accent" : "text-surface-muted"
-              }`}
-            >
-              {v.value === "private" && <Icon name="lock" size={15} />}
-              {v.label}
-            </button>
-          ))}
-        </div>
-        <p className="mb-3 ml-1 mt-2 text-[13px] leading-[19px] text-muted">
-          {visibilities.find((v) => v.value === visibility)?.hint}
-        </p>
+        {convoyLocked ? (
+          <p className="mb-3 ml-1 flex items-start gap-2 text-[13px] leading-[19px] text-muted">
+            <Icon name="group" size={18} />
+            {t.createRide.convoyFixed(edit?.convoyName ?? "")}
+          </p>
+        ) : (
+          <>
+            <div role="group" aria-label={t.createRide.visibility} className="flex gap-1 rounded-[14px] bg-surface p-1">
+              {visibilities
+                .filter((v) => v.value !== "convoy" || convoys.length > 0)
+                .map((v) => (
+                  <button
+                    key={v.value}
+                    type="button"
+                    aria-pressed={audience === v.value}
+                    onClick={() => setAudience(v.value)}
+                    className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] text-sm font-bold ${
+                      audience === v.value ? "bg-accent text-on-accent" : "text-surface-muted"
+                    }`}
+                  >
+                    {v.value === "private" && <Icon name="lock" size={15} />}
+                    {v.value === "convoy" && <Icon name="group" size={15} />}
+                    {v.label}
+                  </button>
+                ))}
+            </div>
+            {audience === "convoy" && convoys.length > 1 && (
+              <div className="mt-2 rounded-[14px] bg-surface px-3.5 py-2.5 text-surface-fg">
+                <label htmlFor="ride-convoy" className={labelClass}>
+                  {t.createRide.convoyPick}
+                </label>
+                <select
+                  id="ride-convoy"
+                  value={convoyId ?? ""}
+                  onChange={(e) => setConvoyId(e.target.value)}
+                  className="mt-0.5 block h-9 w-full bg-transparent text-base font-medium outline-none"
+                >
+                  {convoys.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <p className="mb-3 ml-1 mt-2 text-[13px] leading-[19px] text-muted">
+              {audience === "convoy" && convoys.length === 1
+                ? t.createRide.convoyFixed(convoys[0].name)
+                : visibilities.find((v) => v.value === audience)?.hint}
+            </p>
+          </>
+        )}
 
         <Field icon="notes">
           <label htmlFor="ride-notes" className={labelClass}>

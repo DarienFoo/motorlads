@@ -23,15 +23,21 @@ export function RideCard({ ride, highlight = false }: { ride: Ride; highlight?: 
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 text-[15px] font-bold">
-          {ride.visibility === "private" && (
-            <span className="shrink-0 text-surface-muted" role="img" aria-label={t.home.lockedRide}>
-              <Icon name="lock" size={14} />
+          {ride.convoyName ? (
+            <span className="shrink-0 text-surface-muted" role="img" aria-label={t.home.convoyRide(ride.convoyName)}>
+              <Icon name="group" size={14} />
             </span>
+          ) : (
+            ride.visibility === "private" && (
+              <span className="shrink-0 text-surface-muted" role="img" aria-label={t.home.lockedRide}>
+                <Icon name="lock" size={14} />
+              </span>
+            )
           )}
           <span className="truncate">{ride.title}</span>
         </div>
         <div className="mt-0.5 truncate text-[13px] text-surface-muted">
-          {[vehicleLabel[ride.vehicle], where, status].filter(Boolean).join(" · ")}
+          {[ride.convoyName, vehicleLabel[ride.vehicle], where, status].filter(Boolean).join(" · ")}
         </div>
       </div>
       {ride.joined || ride.mine ? (

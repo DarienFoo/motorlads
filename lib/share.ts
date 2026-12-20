@@ -21,3 +21,4 @@ export async function shareLink(opts: { url: string; title: string; text: string
 
 export const rideLink = (id: string) => `${window.location.origin}/r/${id}`;
 export const profileLink = (id: string) => `${window.location.origin}/u/${id}`;
+export const convoyLink = (id: string) => `${window.location.origin}/c/${id}`;

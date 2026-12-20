@@ -11,8 +11,7 @@ import { t } from "@/lib/i18n";
 const heading = "mb-2 mt-5 text-xs font-bold uppercase tracking-[0.06em] text-muted";
 const vehicleLabel = { bike: t.ride.bikes, car: t.ride.cars, both: t.ride.both } as const;
 
-// The Social tab. For now: friend requests, requests you sent, and your friends. Chats and Convoys
-// join this screen in later builds.
+// The Friends part of the Social tab: friend requests, requests you sent, and your friends.
 export function FriendsScreen({ rows, failed }: { rows: FriendRow[]; failed: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
@@ -48,11 +47,7 @@ export function FriendsScreen({ rows, failed }: { rows: FriendRow[]; failed: boo
   );
 
   return (
-    <div className="px-5 pb-6 pt-[calc(1.25rem+env(safe-area-inset-top))]">
-      <h1 className="font-display text-[30px] font-extrabold leading-tight" style={{ fontStretch: "112%" }}>
-        {t.social.title}
-      </h1>
-
+    <div>
       {failed && (
         <div className="mt-4 rounded-[18px] bg-surface p-4 text-surface-fg">
           <p role="alert" className="text-[15px] font-semibold">

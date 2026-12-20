@@ -23,6 +23,8 @@ export type Ride = {
   mine: boolean;
   // Private rides are hidden from Home, the map and Ride Now; people reach them by share link.
   visibility: Visibility;
+  // Set for Convoy rides: only that Convoy's members can see them.
+  convoyName?: string | null;
 };
 
 export type RideDetail = Ride & {
@@ -34,11 +36,16 @@ export type RideDetail = Ride & {
   placeName: string | null;
   placeAddress: string | null;
   spot: { lat: number; lng: number } | null;
+  convoyId: string | null;
 };
 
 type Row = Record<string, unknown>;
 
-function toRide(r: Row): Ride {
+// Rides that belong in Home, the map and the Nearby list: public rides, and Convoy rides (the server only
+// returns those to the Convoy's members). Other private rides show only under "Mine" and "Going".
+export const isBrowsable = (r: Ride) => r.visibility === "public" || Boolean(r.convoyName);
+
+export function toRide(r: Row): Ride {
   return {
     id: String(r.id),
     title: String(r.title),
@@ -53,6 +60,7 @@ function toRide(r: Row): Ride {
     joined: Boolean(r.joined),
     mine: Boolean(r.mine),
     visibility: r.visibility === "private" ? "private" : "public",
+    convoyName: (r.convoy_name as string | null) ?? null,
   };
 }
 
@@ -67,6 +75,7 @@ function toDetail(r: Row): RideDetail {
     placeName: (r.place_name as string | null) ?? null,
     placeAddress: (r.place_address as string | null) ?? null,
     spot: r.spot_lat == null || r.spot_lng == null ? null : { lat: Number(r.spot_lat), lng: Number(r.spot_lng) },
+    convoyId: (r.convoy_id as string | null) ?? null,
   };
 }
 

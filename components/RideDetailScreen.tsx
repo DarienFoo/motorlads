@@ -115,14 +115,19 @@ export function RideDetailScreen({
           <Icon name="back" />
         </Link>
         <h1 className="flex-1 text-center text-[17px] font-bold">{t.rideDetail.title}</h1>
-        <button
-          type="button"
-          onClick={share}
-          aria-label={t.share.button}
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-surface-fg active:scale-95"
-        >
-          <Icon name="share" />
-        </button>
+        {ride.convoyId ? (
+          // Convoy rides open only for members, so there is no ride link to share.
+          <span className="w-11" />
+        ) : (
+          <button
+            type="button"
+            onClick={share}
+            aria-label={t.share.button}
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-surface-fg active:scale-95"
+          >
+            <Icon name="share" />
+          </button>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto">
@@ -239,7 +244,21 @@ export function RideDetailScreen({
               <span className="text-[15px] text-muted">{ride.notes}</span>
             </div>
           )}
-          {ride.visibility === "private" && (
+          {ride.convoyId && (
+            <Link href={`/convoys/${ride.convoyId}`} className="mt-3.5 flex items-start gap-3 active:opacity-70">
+              <span className="mt-0.5 shrink-0">
+                <Icon name="group" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <b className="block text-base font-semibold">{t.rideDetail.convoyRide(ride.convoyName ?? "")}</b>
+                <span className="block text-[13px] leading-[19px] text-muted">{t.rideDetail.convoyOnly}</span>
+              </span>
+              <span className="mt-0.5 shrink-0 text-muted">
+                <Icon name="chev" size={20} />
+              </span>
+            </Link>
+          )}
+          {ride.visibility === "private" && !ride.convoyId && (
             <div className="mt-3.5 flex items-start gap-3">
               <span className="mt-0.5 shrink-0">
                 <Icon name="lock" />
