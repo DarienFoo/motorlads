@@ -33,27 +33,39 @@ function toKey(base64Url: string) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 }
 
+// The service worker for this page. If it isn't registered yet, register it; give up after 10 s instead of
+// waiting forever (so the Settings screen never gets stuck without its button).
+async function swReady(): Promise<ServiceWorkerRegistration> {
+  if (!(await navigator.serviceWorker.getRegistration())) await navigator.serviceWorker.register("/sw.js");
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error("service worker not ready")), 10000)),
+  ]);
+}
+
 export async function currentSubscription() {
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await swReady();
   return reg.pushManager.getSubscription();
 }
 
-// Asks permission (the browser shows its own prompt) and subscribes this device. Returns the subscription's
+// Asks permission (the browser shows its own prompt; iPhone only allows it straight from a tap, so nothing is awaited before it) and subscribes this device. Returns the subscription's
 // address and keys for the server, or a reason it didn't work.
 export async function subscribeDevice(): Promise<
-  { ok: true; endpoint: string; p256dh: string; auth: string } | { ok: false; reason: "denied" | "failed" }
+  { ok: true; endpoint: string; p256dh: string; auth: string } | { ok: false; reason: "denied" | "failed"; detail?: string }
 > {
   try {
     const permission = await Notification.requestPermission();
     if (permission !== "granted") return { ok: false, reason: "denied" };
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await swReady();
     const sub =
       (await reg.pushManager.getSubscription()) ??
       (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(vapidPublicKey()) }));
     const json = sub.toJSON();
-    if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return { ok: false, reason: "failed" };
+    if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) return { ok: false, reason: "failed", detail: "no keys" };
     return { ok: true, endpoint: json.endpoint, p256dh: json.keys.p256dh, auth: json.keys.auth };
-  } catch {
-    return { ok: false, reason: "failed" };
+  } catch (e) {
+    // Say what went wrong (e.g. "NotAllowedError", "AbortError") so a problem on a phone can be traced.
+    console.error("subscribeDevice failed", e);
+    return { ok: false, reason: "failed", detail: e instanceof Error ? e.name : "error" };
   }
 }
