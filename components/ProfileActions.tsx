@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Icon } from "@/components/Icon";
 import { ReportSheet } from "@/components/ReportSheet";
 import { Sheet } from "@/components/Sheet";
+import { openChat } from "@/lib/chat";
 import { createClient } from "@/lib/supabase/client";
 import { FRIENDS_CHANGED, type FriendStatus } from "@/lib/social";
 import { t } from "@/lib/i18n";
@@ -38,6 +39,18 @@ export function ProfileActions({ userId, name, status }: { userId: string; name:
     router.refresh();
     window.dispatchEvent(new Event(FRIENDS_CHANGED));
     return true;
+  }
+
+  async function message() {
+    setBusy(true);
+    setError(null);
+    const chatId = await openChat(createClient(), { userId });
+    if (!chatId) {
+      setBusy(false);
+      setError(t.chat.openFailed);
+      return;
+    }
+    router.push(`/chats/${chatId}`);
   }
 
   async function block() {
@@ -81,10 +94,16 @@ export function ProfileActions({ userId, name, status }: { userId: string; name:
           </>
         )}
         {status === "friends" && (
-          <span className={`${outline} pointer-events-none`}>
-            <Icon name="check" size={20} strokeWidth={3} />
-            {t.friend.friends}
-          </span>
+          <>
+            <button type="button" disabled={busy} onClick={message} className={primary}>
+              <Icon name="chat" size={20} />
+              {t.chat.message}
+            </button>
+            <span className={`${outline} pointer-events-none`}>
+              <Icon name="check" size={20} strokeWidth={3} />
+              {t.friend.friends}
+            </span>
+          </>
         )}
         <button
           type="button"

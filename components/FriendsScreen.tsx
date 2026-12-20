@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { Icon } from "@/components/Icon";
+import { openChat } from "@/lib/chat";
 import { createClient } from "@/lib/supabase/client";
 import { FRIENDS_CHANGED, type FriendRow } from "@/lib/social";
 import { t } from "@/lib/i18n";
@@ -33,6 +35,18 @@ export function FriendsScreen({ rows, failed }: { rows: FriendRow[]; failed: boo
     }
     router.refresh();
     window.dispatchEvent(new Event(FRIENDS_CHANGED));
+  }
+
+  async function message(id: string) {
+    setBusy(id);
+    setError(null);
+    const chatId = await openChat(createClient(), { userId: id });
+    setBusy(null);
+    if (!chatId) {
+      setError(t.chat.openFailed);
+      return;
+    }
+    router.push(`/chats/${chatId}`);
   }
 
   const card = "mb-2 flex items-center gap-3 rounded-[18px] bg-surface px-3.5 py-3 text-surface-fg";
@@ -101,6 +115,15 @@ export function FriendsScreen({ rows, failed }: { rows: FriendRow[]; failed: boo
           {friends.map((r) => (
             <div key={r.userId} className={card}>
               {who(r)}
+              <button
+                type="button"
+                disabled={busy === r.userId}
+                aria-label={`${t.chat.message}: ${r.name}`}
+                onClick={() => message(r.userId)}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-line active:scale-95 disabled:opacity-60"
+              >
+                <Icon name="chat" size={20} />
+              </button>
             </div>
           ))}
         </>

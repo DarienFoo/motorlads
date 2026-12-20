@@ -9,6 +9,7 @@ import { Icon } from "@/components/Icon";
 import { ReportSheet } from "@/components/ReportSheet";
 import { RideCard } from "@/components/RideCard";
 import { Sheet } from "@/components/Sheet";
+import { openChat } from "@/lib/chat";
 import { createClient } from "@/lib/supabase/client";
 import type { ConvoyDetail, ConvoyMember } from "@/lib/convoys";
 import type { Ride } from "@/lib/rides";
@@ -85,6 +86,18 @@ export function ConvoyScreen({
         router.refresh();
       });
   }, [autoJoin, isMember, convoy.id, router]);
+
+  async function openConvoyChat() {
+    setBusy(true);
+    setError(null);
+    const chatId = await openChat(createClient(), { convoyId: convoy.id });
+    if (!chatId) {
+      setBusy(false);
+      setError(t.chat.openFailed);
+      return;
+    }
+    router.push(`/chats/${chatId}`);
+  }
 
   async function invite() {
     const res = await shareLink({
@@ -174,7 +187,15 @@ export function ConvoyScreen({
         ) : (
           <>
             <div className="mt-4 flex gap-3">
-              <button type="button" onClick={invite} className={primary}>
+              <button type="button" disabled={busy} onClick={openConvoyChat} className={primary}>
+                <Icon name="chat" size={20} />
+                {t.chat.openChat}
+              </button>
+              <button
+                type="button"
+                onClick={invite}
+                className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl border-[1.5px] border-line text-base font-bold active:scale-[0.98]"
+              >
                 <Icon name="share" size={20} />
                 {t.convoy.inviteLink}
               </button>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { CHATS_CHANGED } from "@/lib/chat";
 import { FRIENDS_CHANGED } from "@/lib/social";
 import { t } from "@/lib/i18n";
 
@@ -34,24 +35,31 @@ const items = [
 
 export function BottomNav() {
   const pathname = usePathname();
-  // Number of friend requests waiting for you, shown on the Social tab. Looked up after the page
-  // is up and again when you change tabs, so it never slows a tap down.
+  // What's new on the Social tab: friend requests waiting for you plus unread chat messages. Looked up
+  // after the page is up and again when you change tabs or read something, so it never slows a tap down.
   const [requests, setRequests] = useState(0);
+  const [unread, setUnread] = useState(0);
   useEffect(() => {
     let cancelled = false;
-    const load = () =>
-      createClient()
-        .rpc("incoming_friend_requests")
-        .then(({ data, error }) => {
-          if (!cancelled && !error && typeof data === "number") setRequests(data);
-        });
+    const supabase = createClient();
+    const load = () => {
+      supabase.rpc("incoming_friend_requests").then(({ data, error }) => {
+        if (!cancelled && !error && typeof data === "number") setRequests(data);
+      });
+      supabase.rpc("unread_chat_count").then(({ data, error }) => {
+        if (!cancelled && !error && typeof data === "number") setUnread(data);
+      });
+    };
     load();
     window.addEventListener(FRIENDS_CHANGED, load);
+    window.addEventListener(CHATS_CHANGED, load);
     return () => {
       cancelled = true;
       window.removeEventListener(FRIENDS_CHANGED, load);
+      window.removeEventListener(CHATS_CHANGED, load);
     };
   }, [pathname]);
+  const socialBadge = requests + unread;
 
   return (
     <nav
@@ -83,10 +91,10 @@ export function BottomNav() {
               >
                 {item.icon}
               </svg>
-              {item.href === "/social" && requests > 0 && (
+              {item.href === "/social" && socialBadge > 0 && (
                 <span className="absolute -right-2.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-fg px-1 text-[11px] font-extrabold text-bg">
-                  {requests}
-                  <span className="sr-only"> {t.social.requests(requests)}</span>
+                  {socialBadge}
+                  <span className="sr-only"> {t.social.newItems(socialBadge)}</span>
                 </span>
               )}
             </span>
