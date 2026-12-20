@@ -239,7 +239,8 @@ export async function fetchPublicProfile(supabase: SupabaseClient, id: string): 
   };
 }
 
-// A finished ride from someone's history: name, date, vehicle type, role and rider count. No place.
+// A finished ride from someone's history: name, date, vehicle type, role and rider count. The place name is
+// only sent for your own rides (never coordinates or an address).
 export type PastRide = {
   key: string; // identifies the ride for hide/show (the ride's id, or a history row's id)
   hidden: boolean; // hidden from the rider's profile (others never get these; the rider sees them flagged)
@@ -248,6 +249,7 @@ export type PastRide = {
   startedAtUtc: string;
   role: "hosted" | "joined";
   riders: number;
+  place: string | null;
 };
 
 // Signed-in riders only; empty when the rider hid their past rides.
@@ -263,6 +265,7 @@ export async function fetchPastRides(supabase: SupabaseClient, id: string): Prom
     startedAtUtc: new Date(String(r.started_at)).toISOString(),
     role: r.role === "joined" ? "joined" : "hosted",
     riders: Number(r.riders),
+    place: (r.place_name as string | null) ?? null,
   }));
 }
 

@@ -30,7 +30,7 @@ function RideRow({ r, dim = false }: { r: PastRide; dim?: boolean }) {
       <div className={`min-w-0 flex-1${fade}`}>
         <div className="truncate text-[15px] font-bold">{r.title}</div>
         <div className="mt-0.5 truncate text-[13px] text-surface-muted">
-          {[d.weekday, rideLabel[r.vehicle], t.publicProfile.pastRiders(r.riders)].join(" · ")}
+          {[d.weekday, r.place, rideLabel[r.vehicle], t.publicProfile.pastRiders(r.riders)].filter(Boolean).join(" · ")}
         </div>
       </div>
       <span className={`rounded-[10px] bg-bg/10 px-2 py-1 text-xs font-bold${fade}`}>
