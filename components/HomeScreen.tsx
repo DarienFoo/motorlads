@@ -11,7 +11,7 @@ import { SheetHandle } from "@/components/SheetHandle";
 import { Wordmark } from "@/components/Wordmark";
 import { createClient } from "@/lib/supabase/client";
 import { readPositionIfAllowed, type LatLng } from "@/lib/map";
-import { fetchRides, inWindow, startsSoon, type Ride, type TimeWindow } from "@/lib/rides";
+import { fetchRides, inWindow, isBrowsable, startsSoon, type Ride, type TimeWindow } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 type Filter = "all" | "bike" | "car";
@@ -53,7 +53,7 @@ export function HomeScreen({
   const [rides, setRides] = useState(initialRides);
   const [me, setMe] = useState<LatLng | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
-  const [windowSel, setWindowSel] = useState<TimeWindow>(() => defaultWindow(initialRides.filter((r) => r.visibility === "public")));
+  const [windowSel, setWindowSel] = useState<TimeWindow>(() => defaultWindow(initialRides.filter(isBrowsable)));
   const [showList, setShowList] = useState(false);
   const [picked, setPicked] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(true);
@@ -75,7 +75,7 @@ export function HomeScreen({
 
   const now = new Date();
   // Private rides (yours, or ones you joined) live in the Rides tab, never on the map or in Ride Now.
-  const browse = rides.filter((r) => r.visibility === "public");
+  const browse = rides.filter(isBrowsable);
   const vehicleOk = (r: Ride) =>
     filter === "all" || r.vehicle === filter || r.vehicle === "both";
   // The map and list follow the time chip; Ride Now always offers the next 2 hours.

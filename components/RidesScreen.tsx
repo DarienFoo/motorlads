@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { RideCard } from "@/components/RideCard";
 import { createClient } from "@/lib/supabase/client";
 import { readPositionIfAllowed } from "@/lib/map";
-import { dayLabel, fetchRides, type Ride } from "@/lib/rides";
+import { dayLabel, fetchRides, isBrowsable, type Ride } from "@/lib/rides";
 import { t } from "@/lib/i18n";
 
 type Tab = "nearby" | "going" | "mine";
@@ -33,7 +33,7 @@ export function RidesScreen({ rides: initialRides, loadError }: { rides: Ride[];
 
   const list =
     tab === "nearby"
-      ? rides.filter((r) => r.visibility === "public")
+      ? rides.filter(isBrowsable)
       : tab === "going"
         ? rides.filter((r) => r.joined && !r.mine)
         : rides.filter((r) => r.mine);
