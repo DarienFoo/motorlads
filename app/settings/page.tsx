@@ -4,6 +4,7 @@ import { AccountActions } from "@/components/AccountActions";
 import { BlockedList } from "@/components/BlockedList";
 import { Icon } from "@/components/Icon";
 import { ListRow } from "@/components/ListRow";
+import { NotificationSettings } from "@/components/NotificationSettings";
 import { ThemeChoice } from "@/components/ThemeChoice";
 import { VehicleChoice } from "@/components/VehicleChoice";
 import { fetchBlocked } from "@/lib/social";
@@ -16,7 +17,8 @@ const label = "mb-2 mt-1 text-xs font-bold uppercase tracking-[0.06em] text-mute
 export default async function SettingsPage() {
   const session = await getSession();
   if (!session) redirect("/sign-in");
-  const blocked = await fetchBlocked(await createClient());
+  const supabase = await createClient();
+  const [blocked, admin] = await Promise.all([fetchBlocked(supabase), supabase.rpc("is_app_admin")]);
 
   return (
     <main className="flex h-dvh flex-col bg-bg text-fg">
@@ -44,6 +46,19 @@ export default async function SettingsPage() {
               <VehicleChoice userId={session.userId} current={session.vehicleType} />
             </div>
           </>
+        )}
+        <h2 className={label}>{t.notifications.title}</h2>
+        <div className="mb-4">
+          <NotificationSettings />
+        </div>
+        {admin.data === true && (
+          <Link
+            href="/admin"
+            className="mb-4 flex min-h-14 items-center justify-between rounded-[18px] bg-surface px-4 text-surface-fg active:scale-[0.99]"
+          >
+            <b className="text-[15px]">{t.admin.open}</b>
+            <Icon name="chev" size={20} />
+          </Link>
         )}
         <h2 className={label}>{t.blocked.title}</h2>
         <div className="mb-4">

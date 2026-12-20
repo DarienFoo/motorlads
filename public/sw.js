@@ -44,3 +44,46 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+
+// Push notifications. The server sends { title, body, url, tag }. If the rider is already looking at that very
+// page, nothing is shown (they can see it). Tapping a notification opens or focuses the app at its page.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = data.title || "Motorlads";
+  const url = typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const looking = list.some(
+        (c) => c.visibilityState === "visible" && c.focused && new URL(c.url).pathname + new URL(c.url).search === url,
+      );
+      if (looking) return undefined;
+      return self.registration.showNotification(title, {
+        body: data.body || "",
+        tag: data.tag || undefined,
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+        data: { url },
+      });
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if ("focus" in c) {
+          return c.focus().then(() => ("navigate" in c ? c.navigate(url) : undefined));
+        }
+      }
+      return self.clients.openWindow(url);
+    }),
+  );
+});

@@ -10,6 +10,7 @@ import { PlaceMap } from "@/components/PlaceMap";
 import { ReportSheet } from "@/components/ReportSheet";
 import { RouteCard } from "@/components/RouteCard";
 import { createClient } from "@/lib/supabase/client";
+import { notifyPush } from "@/lib/push-client";
 import { rideLink, shareLink } from "@/lib/share";
 import { dayLabel, formatRideTime, mapLinks, timeZoneCity, type Attendee, type RideDetail, type RouteStop } from "@/lib/rides";
 import { t } from "@/lib/i18n";
@@ -69,6 +70,8 @@ export function RideDetailScreen({
       return;
     }
     setConfirmCancel(false);
+    if (fn === "join_ride") notifyPush("ride_joined", ride.id);
+    if (fn === "cancel_ride") notifyPush("ride_cancelled", ride.id);
     router.refresh();
   }
 
@@ -98,7 +101,10 @@ export function RideDetailScreen({
     autoJoined.current = true;
     createClient()
       .rpc("join_ride", { p_id: ride.id })
-      .then(() => router.replace(`/rides/${ride.id}`));
+      .then(({ error: err }) => {
+        if (!err) notifyPush("ride_joined", ride.id);
+        router.replace(`/rides/${ride.id}`);
+      });
   }, [autoJoin, inRide, ride.cancelled, ride.id, router]);
 
   const primary = "flex h-14 flex-1 items-center justify-center rounded-2xl bg-accent text-base font-bold text-on-accent active:scale-[0.98] disabled:opacity-60";
