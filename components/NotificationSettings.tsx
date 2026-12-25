@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { currentSubscription, pushSupport, subscribeDevice, vapidPublicKey, type PushSupport } from "@/lib/push-client";
@@ -17,7 +18,7 @@ const categories: { key: keyof Settings; label: string; hint: string }[] = [
 
 // Settings > Notifications: turn push on for this device (the browser asks permission only when the
 // rider taps), choose what to hear about, and send a test.
-export function NotificationSettings() {
+export function NotificationSettings({ isAdmin = false }: { isAdmin?: boolean }) {
   const [support, setSupport] = useState<PushSupport>("ready");
   const [state, setState] = useState<State>("loading");
   const [settings, setSettings] = useState<Settings>({ chats: true, rides: true, friends: true, announcements: true });
@@ -55,7 +56,7 @@ export function NotificationSettings() {
     if (!res.ok) {
       setBusy(false);
       if (res.reason === "denied") setState("denied");
-      else setError(t.notifications.failed);
+      else setError(res.detail ? `${t.notifications.failed} (${res.detail})` : t.notifications.failed);
       return;
     }
     const { error: err } = await createClient().rpc("save_push_subscription", {
@@ -147,6 +148,11 @@ export function NotificationSettings() {
           )}
         </div>
         {statusText && <p className="mt-2 text-[13px] leading-[19px] text-surface-muted">{statusText}</p>}
+        {!configured && isAdmin && (
+          <Link href="/admin" className="mt-2 inline-block text-[13px] font-bold underline">
+            {t.notifications.setupKeys}
+          </Link>
+        )}
         {!statusText && <p className="mt-2 text-[13px] leading-[19px] text-surface-muted">{t.notifications.hint}</p>}
       </div>
 

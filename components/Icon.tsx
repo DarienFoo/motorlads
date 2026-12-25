@@ -38,6 +38,12 @@ const paths = {
       <path d="M4 21c1-4 4-6 8-6s7 2 8 6" />
     </>
   ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </>
+  ),
   notes: <path d="M4 6h16M4 12h16M4 18h10" />,
   clock: (
     <>

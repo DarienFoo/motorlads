@@ -5,6 +5,7 @@ import { BlockedList } from "@/components/BlockedList";
 import { Icon } from "@/components/Icon";
 import { ListRow } from "@/components/ListRow";
 import { NotificationSettings } from "@/components/NotificationSettings";
+import { SearchableSetting } from "@/components/SearchableSetting";
 import { ThemeChoice } from "@/components/ThemeChoice";
 import { VehicleChoice } from "@/components/VehicleChoice";
 import { fetchBlocked } from "@/lib/social";
@@ -18,7 +19,11 @@ export default async function SettingsPage() {
   const session = await getSession();
   if (!session) redirect("/sign-in");
   const supabase = await createClient();
-  const [blocked, admin] = await Promise.all([fetchBlocked(supabase), supabase.rpc("is_app_admin")]);
+  const [blocked, admin, searchable] = await Promise.all([
+    fetchBlocked(supabase),
+    supabase.rpc("is_app_admin"),
+    supabase.rpc("my_searchable"),
+  ]);
 
   return (
     <main className="flex h-dvh flex-col bg-bg text-fg">
@@ -49,7 +54,11 @@ export default async function SettingsPage() {
         )}
         <h2 className={label}>{t.notifications.title}</h2>
         <div className="mb-4">
-          <NotificationSettings />
+          <NotificationSettings isAdmin={admin.data === true} />
+        </div>
+        <h2 className={label}>{t.social.privacyTitle}</h2>
+        <div className="mb-4">
+          <SearchableSetting initial={searchable.data !== false} />
         </div>
         {admin.data === true && (
           <Link

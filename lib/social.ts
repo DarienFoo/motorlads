@@ -53,3 +53,32 @@ export async function fetchBlocked(supabase: SupabaseClient): Promise<BlockedRid
     avatarPath: (r.avatar_path as string | null) ?? null,
   }));
 }
+
+export type FoundRider = {
+  userId: string;
+  name: string;
+  vehicle: Vehicle | null;
+  avatarPath: string | null;
+  memberSince: string;
+  status: FriendStatus;
+};
+
+// Riders whose first name starts with what you typed. At least 2 characters; the server limits searches.
+export async function findRiders(
+  supabase: SupabaseClient,
+  query: string,
+): Promise<{ rows: FoundRider[]; error: "limit" | "failed" | null }> {
+  const { data, error } = await supabase.rpc("find_riders", { p_query: query });
+  if (error) return { rows: [], error: error.code === "54000" ? "limit" : "failed" };
+  return {
+    rows: ((data ?? []) as Row[]).map((r) => ({
+      userId: String(r.user_id),
+      name: String(r.name),
+      vehicle: (r.vehicle_type as Vehicle | null) ?? null,
+      avatarPath: (r.avatar_path as string | null) ?? null,
+      memberSince: new Date(String(r.member_since)).toISOString(),
+      status: r.status === "friends" || r.status === "sent" || r.status === "received" ? r.status : "none",
+    })),
+    error: null,
+  };
+}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { FindRiders } from "@/components/FindRiders";
 import { Icon } from "@/components/Icon";
 import { openChat } from "@/lib/chat";
 import { notifyPush } from "@/lib/push-client";
@@ -64,6 +65,7 @@ export function FriendsScreen({ rows, failed }: { rows: FriendRow[]; failed: boo
 
   return (
     <div>
+      <FindRiders />
       {failed && (
         <div className="mt-4 rounded-[18px] bg-surface p-4 text-surface-fg">
           <p role="alert" className="text-[15px] font-semibold">
